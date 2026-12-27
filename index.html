@@ -221,40 +221,33 @@
           </div>
         </div>
         <button id="detail-toggle-btn" type="button" class="w-full py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold"></button>
+        <!-- Custom input field for settings that accept typed information -->
+        <div id="detail-input-wrap" class="hidden space-y-2 pt-2 border-t border-orange-100">
+          <label id="detail-input-label" for="detail-input-value" class="block text-xs font-bold text-gray-700"></label>
+          <div class="flex gap-2">
+            <input id="detail-input-value" type="text" class="flex-1 px-3.5 py-2 rounded-none border border-gray-200 text-xs focus:outline-none focus:border-rock-500" />
+            <button id="detail-save-btn" type="button" class="px-4 py-2 rounded-none bg-rock-800 text-white text-xs font-extrabold">Save</button>
+          </div>
+        </div>
       </div>
 
       <!-- EXPOSED 20 SETTINGS LIST (SQUARE TILES) -->
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <h2 id="settings-title" class="text-base font-extrabold text-gray-900">Settings (20)</h2>
-          <span id="birth-lock-note" class="text-[11px] font-bold text-gray-500"></span>
+          <div class="flex items-center gap-2">
+            <select id="lang-select" onchange="changeSiteLanguage(this.value)" class="px-2 py-1 rounded-none border border-orange-200 bg-white text-[11px] font-bold text-rock-700">
+              <option value="auto">Auto (Country)</option>
+              <option value="en">English</option>
+              <option value="pt">Português (Brasil)</option>
+            </select>
+            <span id="birth-lock-note" class="text-[11px] font-bold text-gray-500"></span>
+          </div>
         </div>
         <div id="settings-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
   </main>
-      <div class="relative w-full h-64 rounded-none overflow-hidden bg-gray-950 flex items-center justify-center">
-        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
-        <img id="cam-photo" alt="Captured face" class="hidden w-full h-full object-cover" />
-        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <div class="face-oval"></div>
-        </div>
-      </div>
-      <div class="text-xs">
-        <select id="cam-calibration" class="w-full px-3 py-2 rounded-none border border-gray-200 bg-white">
-          <option value="-6">Calibration: -6 yrs</option>
-          <option value="-4" selected>Calibration: -4 yrs</option>
-          <option value="-2">Calibration: -2 yrs</option>
-          <option value="0">Calibration: 0 yrs</option>
-        </select>
-      </div>
-      <p id="cam-note" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-none p-2.5"></p>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-none border border-gray-200 text-xs font-bold text-gray-600">← Back</button>
-        <button id="btn-cam-scan" type="button" onclick="runAgeVerificationScan()" class="flex-1 py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Capture &amp; Verify Age</button>
-      </div>
-    </div>
-  </div>
 
   <!-- QR GENERATOR MODAL -->
   <div id="modal-qr-gen" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -397,19 +390,19 @@
     const SETTINGS_20 = [
       { id: 1, name: "Instant Pix Transfers", logo: "⇄", lockedForMinor: false },
       { id: 2, name: "Pix QR Scanner", logo: "📷", lockedForMinor: false },
-      { id: 3, name: "Copy & Paste Pix Key", logo: "⧉", lockedForMinor: false },
+      { id: 3, name: "Copy & Paste Pix Key", logo: "⧉", lockedForMinor: false, inputLabel: "Custom Pix alias", inputPlaceholder: "e.g. my-rockpay-key" },
       { id: 4, name: "Biometric Confirmation", logo: "◉", lockedForMinor: false },
       { id: 5, name: "Real-Time Pix Alerts", logo: "🔔", lockedForMinor: false },
       { id: 6, name: "3-Day Trust Guard", logo: "🛡", lockedForMinor: false },
       { id: 7, name: "PNG Receipt Generator", logo: "🧾", lockedForMinor: false },
       { id: 8, name: "Orange High-Contrast UI", logo: "▣", lockedForMinor: false },
-      { id: 9, name: "Monthly Statement Export", logo: "▤", lockedForMinor: false },
+      { id: 9, name: "Monthly Statement Export", logo: "▤", lockedForMinor: false, inputLabel: "Statement email", inputPlaceholder: "name@example.com" },
       { id: 10, name: "Smart Recipient Lookup", logo: "🔎", lockedForMinor: false },
       { id: 11, name: "Active Session Manager", logo: "⚡", lockedForMinor: false },
-      { id: 12, name: "Travel Notice", logo: "✈", lockedForMinor: false },
-      { id: 13, name: "Auto Screen Lock", logo: "⏱", lockedForMinor: false },
+      { id: 12, name: "Travel Notice", logo: "✈", lockedForMinor: false, inputLabel: "Destination city / country", inputPlaceholder: "e.g. Lisbon, Portugal" },
+      { id: 13, name: "Auto Screen Lock", logo: "⏱", lockedForMinor: false, inputLabel: "Lock timeout (seconds)", inputPlaceholder: "e.g. 60" },
       { id: 14, name: "Merchant Charge Guard", logo: "💳", lockedForMinor: false },
-      { id: 15, name: "Weekly Transfer Limit", logo: "📊", lockedForMinor: false },
+      { id: 15, name: "Weekly Transfer Limit", logo: "📊", lockedForMinor: false, inputLabel: "Weekly limit amount", inputPlaceholder: "e.g. 500.00" },
       { id: 16, name: "International Wire", logo: "🌐", lockedForMinor: true },
       { id: 17, name: "Credit Limit Boost", logo: "▲", lockedForMinor: true },
       { id: 18, name: "Overdraft Protection", logo: "✚", lockedForMinor: true },
@@ -571,15 +564,36 @@
     }
     function readLocalUsers() { try { return JSON.parse(localStorage.getItem("rockpay_users") || "{}"); } catch (_) { return {}; } }
     function writeLocalUsers(u) { try { localStorage.setItem("rockpay_users", JSON.stringify(u)); } catch (_) {} }
-    async function fetchAllUsers() {
-      const local = readLocalUsers();
-      if (!db) return local;
+    function readSessionCpf() { try { return localStorage.getItem("rockpay_session_cpf") || ""; } catch (_) { return ""; } }
+    function writeSessionCpf(cpfKey) {
       try {
-        const snap = await db.ref("users").once("value");
-        const merged = { ...local, ...(snap.val() || {}) };
-        writeLocalUsers(merged);
-        return merged;
-      } catch (_) { return local; }
+        if (cpfKey) localStorage.setItem("rockpay_session_cpf", cpfKey);
+        else localStorage.removeItem("rockpay_session_cpf");
+      } catch (_) {}
+    }
+    function getCountryLocale(countryName) {
+      if (String(countryName || "").toLowerCase() === "brazil") {
+        return { lang: "pt", currency: { code: "BRL", symbol: "R$" } };
+      }
+      const c = WORLD_COUNTRIES.find(x => x[0] === countryName) || WORLD_COUNTRIES[0];
+      return { lang: c[1], currency: { code: c[2], symbol: c[3] } };
+    }
+    function applyUserLocale(user) {
+      if (!user) return applyLocale("en", { code: "USD", symbol: "$" });
+      const base = getCountryLocale(user.country);
+      const pref = user.languagePreference || "auto";
+      const lang = pref === "auto" ? base.lang : pref;
+      applyLocale(lang, base.currency);
+      const sel = document.getElementById("lang-select");
+      if (sel) sel.value = pref;
+    }
+    async function changeSiteLanguage(pref) {
+      if (!currentUser) return;
+      currentUser.languagePreference = pref;
+      currentUser.language = pref === "auto" ? getCountryLocale(currentUser.country).lang : pref;
+      applyUserLocale(currentUser);
+      await dualWriteUser(currentUser);
+      showToast("Language updated.");
     }
     async function dualWriteUser(user) {
       const key = normalizeCpf(user.cpf) || user.cpf;
@@ -622,8 +636,8 @@
       if (!found || found.password !== pass) return setAuthError("Invalid CPF/Name or password.");
       currentUser = found;
       currentUser.lastSeen = Date.now();
-      const c = WORLD_COUNTRIES.find(x => x[0] === currentUser.country) || WORLD_COUNTRIES[0];
-      applyLocale(c[1], { code: c[2], symbol: c[3] });
+      writeSessionCpf(normalizeCpf(currentUser.cpf));
+      applyUserLocale(currentUser);
       await dualWriteUser(currentUser);
       showDashboard();
     }
@@ -649,15 +663,16 @@
     function closeMinorModal() { pendingMinorRegistration = null; document.getElementById("modal-minor").classList.add("hidden"); }
     async function confirmMinorModal() { const p = pendingMinorRegistration; closeMinorModal(); if (p) await finalizeAccountCreation(p); }
     async function finalizeAccountCreation(payload) {
-      const c = WORLD_COUNTRIES.find(x => x[0] === payload.country) || WORLD_COUNTRIES[0];
-      applyLocale(c[1], { code: c[2], symbol: c[3] });
+      const loc = getCountryLocale(payload.country);
+      applyLocale(loc.lang, loc.currency);
       const now = Date.now();
       currentUser = {
         name: payload.name, cpf: payload.cpf, birthDate: payload.birthDate, country: payload.country,
-        language: c[1], currency: c[2], password: payload.password, balance: 0,
+        language: loc.lang, languagePreference: "auto", currency: loc.currency.code, password: payload.password, balance: 0,
         ageVerified: false, ageLocked: false, birthDateLocked: false, ageLockedSettings: [],
-        settingsState: {}, lastSeen: now, lastPixAt: 0, createdAt: now
+        settingsState: {}, settingsValues: {}, lastSeen: now, lastPixAt: 0, createdAt: now
       };
+      writeSessionCpf(normalizeCpf(currentUser.cpf));
       await dualWriteUser(currentUser);
       await runLoadingScreen();
       showDashboard();
@@ -688,6 +703,7 @@
       stopQrCamera();
       if (liveUserUnsub) { try { liveUserUnsub(); } catch (_) {} liveUserUnsub = null; }
       if (liveTxUnsub) { try { liveTxUnsub(); } catch (_) {} liveTxUnsub = null; }
+      writeSessionCpf("");
       currentUser = null;
       selectedRecipient = null;
       applyLocale("en", { code: "USD", symbol: "$" });
@@ -806,6 +822,26 @@
         openSettingDetail(id);
         showToast("Setting updated.");
       };
+      const inputWrap = document.getElementById("detail-input-wrap");
+      const inputLabel = document.getElementById("detail-input-label");
+      const inputEl = document.getElementById("detail-input-value");
+      const saveBtn = document.getElementById("detail-save-btn");
+      if (s.inputLabel) {
+        inputWrap.classList.remove("hidden");
+        inputLabel.textContent = s.inputLabel;
+        inputEl.placeholder = s.inputPlaceholder || "";
+        inputEl.value = (currentUser.settingsValues && currentUser.settingsValues[id]) || "";
+        inputEl.disabled = isLocked;
+        saveBtn.disabled = isLocked;
+        saveBtn.onclick = async () => {
+          currentUser.settingsValues = currentUser.settingsValues || {};
+          currentUser.settingsValues[id] = inputEl.value.trim();
+          await dualWriteUser(currentUser);
+          showToast("Saved.");
+        };
+      } else {
+        inputWrap.classList.add("hidden");
+      }
       document.getElementById("panel-setting-detail").classList.remove("hidden");
       document.getElementById("panel-setting-detail").scrollIntoView({ behavior: "smooth" });
     }
@@ -998,7 +1034,22 @@
       const sel = document.getElementById("reg-country");
       sel.innerHTML = WORLD_COUNTRIES.map(c => `<option value="${c[0]}">${c[0]} (${c[2]})</option>`).join("");
       applyLocale("en", { code: "USD", symbol: "$" });
-      showScreen("screen-auth");
+      const savedCpf = readSessionCpf();
+      if (savedCpf) {
+        fetchAllUsers().then(users => {
+          const savedUser = users[savedCpf];
+          if (savedUser) {
+            currentUser = { ...savedUser, lastSeen: Date.now() };
+            applyUserLocale(currentUser);
+            dualWriteUser(currentUser);
+            showDashboard();
+            return;
+          }
+          showScreen("screen-auth");
+        });
+      } else {
+        showScreen("screen-auth");
+      }
     })();
   </script>
 </body>
