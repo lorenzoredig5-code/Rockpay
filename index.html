@@ -4,463 +4,468 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RockPay - Digital Bank</title>
+  <title>RockPay — Digital Bank</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-
   <script>
     tailwind.config = {
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: { sans: ["Inter", "system-ui", "sans-serif"] },
           colors: {
             rock: {
-              50: '#FFF5EB',
-              100: '#FFE6CC',
-              200: '#FFC994',
-              300: '#FFA85C',
-              400: '#FF8C00',
-              500: '#FF6B00',
-              600: '#E05500',
-              700: '#B84200',
-              800: '#8A3000',
-              900: '#5C2000'
+              50: "#fff7ed",
+              100: "#ffedd5",
+              200: "#fed7aa",
+              300: "#fdba74",
+              400: "#fb923c",
+              500: "#f97316",
+              600: "#ea580c",
+              700: "#c2410c",
+              800: "#9a3412",
+              900: "#7c2d12"
             }
           }
         }
       }
     };
   </script>
-
   <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #FFF5EB;
-      color: #1F2937;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .fade-in {
-      animation: fadeIn 0.3s ease-out forwards;
-    }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #FFC994; border-radius: 9999px; }
+    .pulse-ring {
+      animation: pulseRing 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0.55); }
+      70% { box-shadow: 0 0 0 16px rgba(251, 146, 60, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 146, 60, 0); }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <div id="app" class="flex-1 flex flex-col w-full max-w-md mx-auto bg-white sm:my-6 sm:rounded-3xl sm:shadow-2xl overflow-hidden border border-orange-100 relative min-h-screen sm:min-h-[780px]">
-
-    <!-- =========================================================
-         SCREEN 1: AUTH (LOGIN & SIGN UP)
-         ========================================================= -->
-    <section id="screen-auth" class="flex-1 flex flex-col fade-in">
-      <div class="bg-gradient-to-br from-rock-500 to-rock-400 text-white px-6 pt-9 pb-7 rounded-b-[2rem] shadow-lg">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-inner">
-              <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
-            </div>
-            <div>
-              <h1 class="text-2xl font-extrabold tracking-tight leading-none">RockPay</h1>
-              <p id="auth-slogan" class="text-xs text-orange-100 font-medium mt-0.5">Your orange digital bank</p>
-            </div>
+<body class="bg-orange-50/70 text-gray-900 min-h-screen antialiased selection:bg-rock-200 selection:text-rock-900">
+  <!-- App Root -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-gradient-to-r from-rock-600 via-rock-500 to-rock-400 text-white shadow-md sticky top-0 z-30">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25">
+            <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
           </div>
-          <span id="auth-lang-pill" class="px-2.5 py-1 rounded-full bg-white/20 text-[11px] font-bold tracking-wide">EN · USD</span>
+          <div>
+            <span class="font-extrabold tracking-tight text-lg leading-none block">RockPay</span>
+            <span id="header-subtitle" class="text-[11px] text-orange-100/90 font-medium">Instant Orange Banking</span>
+          </div>
         </div>
-        <h2 id="auth-heading" class="text-xl font-bold mt-2">Welcome back!</h2>
-        <p id="auth-subheading" class="text-sm text-orange-100">Sign in with your CPF/ID and password.</p>
-      </div>
 
-      <div class="p-6 flex-1 flex flex-col justify-between">
-        <div>
-          <!-- Tabs -->
-          <div class="grid grid-cols-2 bg-rock-50 p-1 rounded-2xl mb-5 border border-orange-100">
-            <button id="tab-login-btn" type="button" onclick="switchAuthTab('login')" class="py-2.5 text-sm font-semibold rounded-xl transition-all bg-white text-rock-600 shadow-sm">
-              Sign in
-            </button>
-            <button id="tab-register-btn" type="button" onclick="switchAuthTab('register')" class="py-2.5 text-sm font-semibold rounded-xl transition-all text-gray-500 hover:text-rock-600">
-              Create account
-            </button>
+        <div class="flex items-center gap-2">
+          <span id="db-status-badge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-black/15 border border-white/20">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="db-status-text">RTDB Sync</span>
+          </span>
+          <button id="btn-logout" type="button" onclick="logoutUser()" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+            Log out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+      <!-- AUTH SCREEN (LOGIN & REGISTER) -->
+      <section id="screen-auth" class="fade-in max-w-lg mx-auto">
+        <div class="bg-white rounded-3xl shadow-xl shadow-orange-900/5 border border-orange-100 overflow-hidden">
+          <div class="p-6 bg-gradient-to-br from-rock-500 to-rock-600 text-white">
+            <h1 id="auth-title" class="text-2xl font-extrabold">Welcome to RockPay</h1>
+            <p id="auth-desc" class="text-sm text-orange-100 mt-1">Start with 0 balance. Instant transfers and smart age safety.</p>
+
+            <div class="grid grid-cols-2 gap-2 bg-black/15 p-1 rounded-2xl mt-5">
+              <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow transition">
+                Sign In
+              </button>
+              <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-extrabold text-white/90 hover:text-white transition">
+                Create Account
+              </button>
+            </div>
           </div>
 
-          <!-- Login Form -->
-          <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-            <div>
-              <label id="lbl-login-cpf" class="block text-xs font-semibold text-gray-600 mb-1.5 ml-1">CPF / ID</label>
-              <input id="login-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="maskCpfInput(this)" required
-                class="w-full px-4 py-3.5 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
-            </div>
-            <div>
-              <label id="lbl-login-pass" class="block text-xs font-semibold text-gray-600 mb-1.5 ml-1">Password</label>
-              <input id="login-password" type="password" placeholder="Enter your password" required
-                class="w-full px-4 py-3.5 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
-            </div>
-            <button type="submit" id="btn-login-submit"
-              class="w-full mt-2 py-3.5 bg-gradient-to-r from-rock-500 to-rock-400 hover:from-rock-600 hover:to-rock-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200 active:scale-[0.98] transition">
-              Sign in to account
-            </button>
-          </form>
-
-          <!-- Register Form -->
-          <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-            <div>
-              <label id="lbl-reg-name" class="block text-xs font-semibold text-gray-600 mb-1 ml-1">Full name</label>
-              <input id="reg-name" type="text" placeholder="Ex: Alex Johnson" required
-                class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-6 space-y-4">
+            <!-- Login Form -->
+            <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
               <div>
-                <label id="lbl-reg-cpf" class="block text-xs font-semibold text-gray-600 mb-1 ml-1">CPF / ID</label>
-                <input id="reg-cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="maskCpfInput(this)" required
-                  class="w-full px-3.5 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
+                <label id="login-cpf-label" class="block text-xs font-bold text-gray-600 mb-1">CPF / Pix Key</label>
+                <input id="login-cpf" type="text" required placeholder="000.000.000-00"
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
               </div>
               <div>
-                <label id="lbl-reg-birth" class="block text-xs font-semibold text-gray-600 mb-1 ml-1">Birth date</label>
-                <input id="reg-birth" type="date" onchange="checkMinorOnBirthChange()" required
-                  class="w-full px-3.5 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
+                <label id="login-pass-label" class="block text-xs font-bold text-gray-600 mb-1">Password</label>
+                <input id="login-password" type="password" required placeholder="••••••••"
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
               </div>
-            </div>
-            <p id="minor-inline-hint" class="hidden text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 font-medium"></p>
+              <button id="btn-login-submit" type="submit"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 hover:from-rock-700 hover:to-rock-600 text-white font-extrabold text-sm shadow-lg shadow-orange-200 transition active:scale-[0.99]">
+                Sign In
+              </button>
+            </form>
 
-            <div>
-              <label id="lbl-reg-pass" class="block text-xs font-semibold text-gray-600 mb-1 ml-1">Password</label>
-              <input id="reg-password" type="password" minlength="4" placeholder="Create a password" required
-                class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm" />
-            </div>
-
-            <div>
-              <label id="lbl-reg-country" class="block text-xs font-semibold text-gray-600 mb-1 ml-1">Country</label>
-              <select id="reg-country" onchange="onCountrySelectChange()" required
-                class="w-full px-4 py-3 rounded-2xl border border-gray-200 bg-white focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none transition text-sm">
-                <option value="">Select your country</option>
-              </select>
-            </div>
-
-            <button type="submit" id="btn-register-submit"
-              class="w-full mt-2 py-3.5 bg-gradient-to-r from-rock-500 to-rock-400 hover:from-rock-600 hover:to-rock-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200 active:scale-[0.98] transition disabled:opacity-50 disabled:cursor-not-allowed">
-              Create account
-            </button>
-          </form>
-        </div>
-
-        <p id="auth-zero-note" class="text-center text-xs text-gray-400 mt-5">
-          When creating a RockPay account, you start with a balance of <strong class="text-rock-600">$0.00</strong>.
-        </p>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         SCREEN 2: LOADING 1,000 BANK SETTINGS
-         ========================================================= -->
-    <section id="screen-loading" class="hidden flex-1 flex-col items-center justify-center p-8 text-center bg-gradient-to-b from-rock-500 to-rock-400 text-white fade-in">
-      <div class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur flex items-center justify-center mb-6 shadow-xl animate-pulse">
-        <svg class="w-11 h-11 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-      </div>
-      <h2 class="text-2xl font-extrabold mb-2">RockPay</h2>
-      <p id="loading-title" class="text-base font-medium text-orange-50 max-w-xs leading-relaxed">
-        Preparing 1,000 bank settings...
-      </p>
-
-      <div class="w-full max-w-xs bg-white/25 rounded-full h-3.5 mt-8 overflow-hidden p-0.5">
-        <div id="loading-bar" class="h-full bg-white rounded-full transition-all duration-150" style="width: 0%;"></div>
-      </div>
-      <p id="loading-percent" class="text-sm font-bold mt-2">0%</p>
-      <p id="loading-detail" class="text-xs text-orange-100 mt-1">Initializing security modules...</p>
-    </section>
-
-    <!-- =========================================================
-         SCREEN 3: AGE VERIFICATION
-         ========================================================= -->
-    <section id="screen-age-verify" class="hidden flex-1 flex-col items-center justify-center p-6 text-center bg-rock-50 fade-in">
-      <div class="bg-white rounded-3xl p-6 shadow-xl border border-orange-100 w-full max-w-sm">
-        <div id="age-verify-icon" class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-rock-100 text-rock-600">
-          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-          </svg>
-        </div>
-        <h2 id="age-verify-title" class="text-xl font-extrabold text-gray-800 mb-2">Age verification</h2>
-        <p id="age-verify-message" class="text-sm text-gray-600 leading-relaxed mb-5">Checking birth date...</p>
-
-        <div class="bg-gray-50 rounded-2xl p-3.5 text-left mb-5 border border-gray-100">
-          <p id="age-verify-birth-label" class="text-[11px] font-semibold uppercase tracking-wider text-gray-400">Registered birth date</p>
-          <p id="age-verify-birth" class="text-sm font-bold text-gray-800 mt-0.5">--/--/----</p>
-          <p id="age-verify-locked" class="text-[11px] text-red-500 font-medium mt-1 flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            Birth date cannot be changed
-          </p>
-        </div>
-
-        <button id="age-verify-btn" type="button" onclick="finishAgeVerification()"
-          class="w-full py-3.5 bg-gradient-to-r from-rock-500 to-rock-400 hover:from-rock-600 hover:to-rock-500 text-white font-bold rounded-2xl shadow-lg shadow-orange-200 transition active:scale-[0.98]">
-          Go to bank dashboard
-        </button>
-      </div>
-    </section>
-
-    <!-- =========================================================
-         SCREEN 4: MAIN DASHBOARD
-         ========================================================= -->
-    <section id="screen-main" class="hidden flex-1 flex-col bg-gray-50/70">
-      <header class="bg-gradient-to-br from-rock-500 to-rock-400 text-white px-5 pt-6 pb-6 rounded-b-[2rem] shadow-md sticky top-0 z-20">
-        <div class="flex items-center justify-between mb-4">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-bold text-sm" id="header-avatar">RP</div>
-            <div>
-              <p id="header-hello" class="text-xs text-orange-100 leading-none">Hello,</p>
-              <h2 id="header-user-name" class="text-base font-bold leading-tight truncate max-w-[165px]">User</h2>
-              <span id="header-age-badge" class="inline-flex items-center mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/20 text-white">Adult</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="refreshUserData()" title="Refresh" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </button>
-            <button type="button" onclick="logout()" title="Sign out" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition active:scale-95">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20 flex items-end justify-between">
-          <div>
-            <p id="header-balance-label" class="text-xs text-orange-100 font-medium">Available balance</p>
-            <p id="header-balance" class="text-3xl font-extrabold tracking-tight mt-0.5">$0.00</p>
-          </div>
-          <span id="header-country-tag" class="text-[11px] font-bold bg-white/20 px-2.5 py-1 rounded-full">US · USD</span>
-        </div>
-      </header>
-
-      <main class="flex-1 overflow-y-auto px-4 pt-5 pb-24">
-        <!-- HOME TAB -->
-        <div id="tab-home" class="space-y-5 fade-in">
-          <div class="grid grid-cols-3 gap-3">
-            <button type="button" onclick="switchMainTab('pix')" class="bg-white p-3.5 rounded-2xl shadow-sm border border-orange-100 flex flex-col items-center gap-2 hover:border-rock-300 active:scale-95 transition">
-              <div class="w-10 h-10 rounded-xl bg-rock-50 text-rock-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
+            <!-- Register Form -->
+            <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+              <div>
+                <label id="reg-name-label" class="block text-xs font-bold text-gray-600 mb-1">Full Name</label>
+                <input id="reg-name" type="text" required placeholder="Alex Rivera"
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
               </div>
-              <span id="quick-pix-label" class="text-xs font-semibold text-gray-700">Pix</span>
-            </button>
-            <button type="button" onclick="switchMainTab('history')" class="bg-white p-3.5 rounded-2xl shadow-sm border border-orange-100 flex flex-col items-center gap-2 hover:border-rock-300 active:scale-95 transition">
-              <div class="w-10 h-10 rounded-xl bg-rock-50 text-rock-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-              </div>
-              <span id="quick-history-label" class="text-xs font-semibold text-gray-700">History</span>
-            </button>
-            <button type="button" onclick="switchMainTab('settings')" class="bg-white p-3.5 rounded-2xl shadow-sm border border-orange-100 flex flex-col items-center gap-2 hover:border-rock-300 active:scale-95 transition">
-              <div class="w-10 h-10 rounded-xl bg-rock-50 text-rock-600 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" /></svg>
-              </div>
-              <span id="quick-settings-label" class="text-xs font-semibold text-gray-700">Settings (20)</span>
-            </button>
-          </div>
 
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
-            <div class="flex items-center justify-between mb-2">
-              <h3 id="home-key-title" class="text-sm font-bold text-gray-800">Your Pix key (CPF)</h3>
-              <span class="text-[11px] font-semibold text-rock-600 bg-rock-50 px-2 py-0.5 rounded-full">RockPay</span>
-            </div>
-            <div class="flex items-center justify-between bg-rock-50/70 rounded-xl px-3 py-2.5 border border-orange-100">
-              <span id="home-user-cpf" class="text-sm font-mono font-bold text-gray-700">000.000.000-00</span>
-              <button type="button" id="home-copy-btn" onclick="copyMyCpf()" class="text-xs font-bold bg-rock-500 hover:bg-rock-600 text-white px-3 py-1.5 rounded-lg transition active:scale-95">Copy</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2.5 px-1">
-              <h3 id="home-recent-title" class="text-sm font-bold text-gray-800">Recent activity</h3>
-              <button type="button" id="home-see-all" onclick="switchMainTab('history')" class="text-xs font-semibold text-rock-600 hover:underline">See all</button>
-            </div>
-            <div id="home-recent-list" class="space-y-2.5"></div>
-          </div>
-        </div>
-
-        <!-- PIX / TRANSFER TAB -->
-        <div id="tab-pix" class="hidden space-y-5 fade-in">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
-            <h3 id="pix-receive-title" class="text-sm font-bold text-gray-800 mb-1">Receive Pix</h3>
-            <p id="pix-receive-sub" class="text-xs text-gray-500 mb-3">Share your CPF so someone can transfer to you.</p>
-            <div class="flex items-center justify-between bg-rock-50 rounded-xl p-3 border border-orange-100 gap-2">
-              <span id="pix-my-cpf" class="text-sm font-mono font-bold text-gray-800">000.000.000-00</span>
-              <button type="button" id="btn-copy-cpf" onclick="copyMyCpf()" class="text-xs font-bold bg-rock-500 hover:bg-rock-600 text-white px-3.5 py-2 rounded-xl transition active:scale-95 shrink-0">Copy your CPF</button>
-            </div>
-          </div>
-
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 space-y-4">
-            <div>
-              <h3 id="pix-send-title" class="text-sm font-bold text-gray-800">Send Pix</h3>
-              <p id="pix-send-sub" class="text-xs text-gray-500">Enter the person's CPF or name to find them.</p>
-            </div>
-
-            <div class="flex gap-2">
-              <input id="pix-search-input" type="text" placeholder="Enter CPF or person's name" oninput="searchPixUsers()"
-                class="flex-1 px-3.5 py-3 rounded-xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm" />
-              <button type="button" id="btn-pix-search" onclick="searchPixUsers()" class="px-4 py-3 bg-rock-500 hover:bg-rock-600 text-white font-bold rounded-xl text-sm transition active:scale-95">Search</button>
-            </div>
-
-            <div id="pix-search-results" class="space-y-2"></div>
-
-            <div id="pix-selected-card" class="hidden bg-rock-50 rounded-2xl p-4 border border-orange-200 space-y-3 fade-in">
-              <div class="flex items-center justify-between">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <p id="pix-selected-label" class="text-[11px] font-semibold uppercase text-rock-600">Selected recipient</p>
-                  <p id="pix-dest-name" class="text-base font-bold text-gray-800">Name</p>
-                  <p id="pix-dest-cpf" class="text-xs font-mono text-gray-500">000.000.000-00</p>
+                  <label id="reg-cpf-label" class="block text-xs font-bold text-gray-600 mb-1">CPF</label>
+                  <input id="reg-cpf" type="text" required placeholder="123.456.789-00"
+                    class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
                 </div>
-                <button type="button" id="btn-pix-change" onclick="clearSelectedRecipient()" class="text-xs font-semibold text-gray-500 hover:text-red-500 px-2 py-1">Change</button>
+                <div>
+                  <label id="reg-birth-label" class="block text-xs font-bold text-gray-600 mb-1">Birth Date</label>
+                  <input id="reg-birth" type="date" required onchange="checkMinorWarningOnInput()"
+                    class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
+                </div>
               </div>
 
               <div>
-                <label id="pix-amount-label" class="block text-xs font-semibold text-gray-700 mb-1">How much do you want to transfer?</label>
-                <div class="relative">
-                  <span id="pix-currency-prefix" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-gray-500">$</span>
-                  <input id="pix-amount-input" type="number" step="0.01" min="0.01" placeholder="0.00"
-                    class="w-full pl-11 pr-4 py-3 rounded-xl border border-orange-200 bg-white focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-base font-bold text-gray-800" />
-                </div>
+                <label id="reg-country-label" class="block text-xs font-bold text-gray-600 mb-1">Country (sets app language & currency)</label>
+                <select id="reg-country" onchange="previewCountryLocale()"
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-semibold bg-white">
+                </select>
               </div>
 
-              <button type="button" id="btn-pix-continue" onclick="initiatePixSecurityCheck()"
-                class="w-full py-3.5 bg-gradient-to-r from-rock-500 to-rock-400 hover:from-rock-600 hover:to-rock-500 text-white font-bold rounded-xl shadow-md shadow-orange-200 transition active:scale-[0.98]">
-                Continue
+              <div>
+                <label id="reg-pass-label" class="block text-xs font-bold text-gray-600 mb-1">Password</label>
+                <input id="reg-password" type="password" required minlength="4" placeholder="Create a password"
+                  class="w-full px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
+              </div>
+
+              <div id="minor-inline-alert" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 font-semibold"></div>
+
+              <button id="btn-register-submit" type="submit"
+                class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 hover:from-rock-700 hover:to-rock-600 text-white font-extrabold text-sm shadow-lg shadow-orange-200 transition active:scale-[0.99]">
+                Create Account
               </button>
+            </form>
+
+            <div id="auth-feedback" class="hidden rounded-2xl p-3 text-xs font-bold"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOADING 1,000 SETTINGS SCREEN -->
+      <section id="screen-loading" class="hidden fade-in max-w-md mx-auto py-12">
+        <div class="bg-white rounded-3xl shadow-xl border border-orange-100 p-8 text-center space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-rock-100 text-rock-600 flex items-center justify-center pulse-ring">
+            <svg class="w-8 h-8 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <div>
+            <h2 id="loading-title" class="text-xl font-extrabold text-gray-900">Preparing the 1,000 settings...</h2>
+            <p id="loading-sub" class="text-xs text-gray-500 mt-1">Calibrating security rules, Pix routing, and limits.</p>
+          </div>
+          <div class="w-full h-3 bg-orange-100 rounded-full overflow-hidden">
+            <div id="loading-bar" class="h-full bg-gradient-to-r from-rock-500 to-rock-400 transition-all duration-150" style="width: 0%;"></div>
+          </div>
+          <p id="loading-counter" class="text-xs font-extrabold text-rock-600">0 / 1,000</p>
+        </div>
+      </section>
+
+      <!-- AGE VERIFICATION SUMMARY SCREEN -->
+      <section id="screen-age-summary" class="hidden fade-in max-w-md mx-auto py-8">
+        <div class="bg-white rounded-3xl shadow-xl border border-orange-100 p-7 text-center space-y-4">
+          <div id="age-summary-icon" class="w-16 h-16 mx-auto rounded-2xl bg-rock-100 text-rock-600 flex items-center justify-center">
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+          </div>
+          <h2 id="age-summary-title" class="text-xl font-extrabold text-gray-900">Age Verification</h2>
+          <p id="age-summary-msg" class="text-sm text-gray-600 leading-relaxed"></p>
+          <div class="bg-orange-50 border border-orange-100 rounded-2xl p-3 text-xs text-left space-y-1">
+            <div class="flex justify-between">
+              <span id="age-summary-birth-label" class="text-gray-500 font-semibold">Birth Date</span>
+              <span id="age-summary-birth-val" class="font-extrabold text-gray-900"></span>
+            </div>
+            <div class="flex justify-between">
+              <span id="age-summary-lock-label" class="text-gray-500 font-semibold">Status</span>
+              <span id="age-summary-lock-val" class="font-extrabold text-rock-600"></span>
             </div>
           </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+            <button id="btn-reverify-camera" type="button" onclick="openCameraAgeVerification(true)"
+              class="flex-1 py-3 rounded-2xl border border-rock-300 text-rock-700 font-bold text-xs hover:bg-rock-50 transition">
+              Scan Face Again
+            </button>
+            <button id="btn-continue-dashboard" type="button" onclick="enterDashboard()"
+              class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 text-white font-extrabold text-xs shadow-lg shadow-orange-200 transition">
+              Continue to RockPay
+            </button>
+          </div>
+        </div>
+      </section>
 
-          <div id="pix-success-card" class="hidden bg-white rounded-2xl p-6 shadow-md border border-green-200 text-center space-y-4 fade-in">
-            <div class="w-16 h-16 mx-auto rounded-full bg-green-100 text-green-600 flex items-center justify-center">
-              <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-            </div>
+      <!-- MAIN DASHBOARD -->
+      <section id="screen-dashboard" class="hidden fade-in space-y-5 pb-20">
+        <!-- Unverified Camera Banner -->
+        <div id="unverified-camera-banner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="text-xs text-amber-950 font-semibold">
+            <span id="banner-unverified-text">Age verification is required. Complete front-camera face scan to verify your account.</span>
+          </div>
+          <button id="banner-verify-btn" type="button" onclick="openCameraAgeVerification(false)"
+            class="shrink-0 px-4 py-2 rounded-xl bg-rock-600 hover:bg-rock-700 text-white text-xs font-extrabold transition">
+            Verify with Camera
+          </button>
+        </div>
+
+        <!-- Balance Card -->
+        <div class="rounded-3xl bg-gradient-to-br from-rock-600 via-rock-500 to-amber-500 text-white p-6 shadow-xl shadow-orange-900/15">
+          <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 id="pix-success-title" class="text-lg font-extrabold text-gray-800">Pix completed!</h3>
-              <p id="pix-success-summary" class="text-sm text-gray-600 mt-1"></p>
+              <p id="lbl-account-holder" class="text-xs uppercase tracking-wider text-orange-100 font-bold">Account Holder</p>
+              <h2 id="dash-holder-name" class="text-xl font-extrabold mt-0.5">—</h2>
+              <p id="dash-country-badge" class="text-xs text-orange-100/90 mt-1 font-medium"></p>
             </div>
-            <div class="flex flex-col gap-2">
-              <button type="button" id="btn-download-receipt" onclick="downloadReceipt(lastCompletedTx)"
-                class="w-full py-3 bg-rock-500 hover:bg-rock-600 text-white font-bold rounded-xl shadow transition flex items-center justify-center gap-2">
-                Download receipt
-              </button>
-              <button type="button" id="btn-another-tx" onclick="resetPixForm()" class="w-full py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl text-sm transition">
-                Make another transfer
-              </button>
+            <span id="dash-age-badge" class="px-3 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-extrabold"></span>
+          </div>
+
+          <div class="mt-6">
+            <p id="lbl-current-balance" class="text-xs text-orange-100 font-semibold">Available Balance</p>
+            <p id="dash-balance" class="text-4xl font-extrabold tracking-tight mt-1">$0.00</p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="copyCpfPixKey()"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white text-rock-700 hover:bg-orange-50 text-xs font-extrabold shadow transition active:scale-[0.98]">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="btn-copy-cpf">Copy CPF / Pix Key</span>
+            </button>
+            <span id="dash-cpf-display" class="px-3 py-2 rounded-2xl bg-black/15 text-xs font-mono font-semibold"></span>
+            <button id="btn-demo-deposit" type="button" onclick="addTestDeposit()"
+              class="ml-auto px-3.5 py-2 rounded-2xl bg-black/20 hover:bg-black/30 text-xs font-bold transition">
+              + Test Deposit (100)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="grid grid-cols-3 gap-2 bg-white p-1.5 rounded-2xl border border-orange-100 shadow-sm">
+          <button id="nav-transfer" type="button" onclick="switchDashTab('transfer')" class="py-2.5 rounded-xl text-xs font-extrabold bg-rock-500 text-white shadow transition">
+            Send Pix / Transfer
+          </button>
+          <button id="nav-history" type="button" onclick="switchDashTab('history')" class="py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-rock-600 transition">
+            History
+          </button>
+          <button id="nav-settings" type="button" onclick="switchDashTab('settings')" class="py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-rock-600 transition">
+            Settings (20)
+          </button>
+        </div>
+
+        <!-- TAB: TRANSFER -->
+        <div id="tab-transfer" class="bg-white rounded-3xl border border-orange-100 shadow-sm p-6 space-y-4">
+          <div>
+            <h3 id="transfer-title" class="text-lg font-extrabold text-gray-900">Send Pix / Transfer</h3>
+            <p id="transfer-sub" class="text-xs text-gray-500 mt-0.5">Search recipient by CPF or Name.</p>
+          </div>
+
+          <div class="flex gap-2">
+            <input id="recipient-query" type="text" placeholder="Type CPF or Name"
+              class="flex-1 px-4 py-3 rounded-2xl border border-gray-200 focus:border-rock-500 focus:ring-2 focus:ring-rock-200 outline-none text-sm font-medium" />
+            <button id="btn-find-recipient" type="button" onclick="findRecipient()"
+              class="px-5 py-3 rounded-2xl bg-rock-600 hover:bg-rock-700 text-white text-xs font-extrabold transition">
+              Find
+            </button>
+          </div>
+
+          <div id="recipient-not-found" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-bold"></div>
+
+          <div id="recipient-box" class="hidden rounded-2xl bg-orange-50 border border-orange-200 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <p id="recipient-name" class="text-sm font-extrabold text-gray-900"></p>
+                <p id="recipient-cpf" class="text-xs text-gray-500 font-mono"></p>
+              </div>
+              <span id="recipient-trust-pill" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"></span>
+            </div>
+
+            <div>
+              <label id="lbl-transfer-amount" class="block text-xs font-bold text-gray-600 mb-1">Amount to transfer</label>
+              <input id="transfer-amount" type="number" min="0.01" step="0.01" placeholder="0.00"
+                class="w-full px-4 py-3 rounded-2xl border border-orange-200 bg-white focus:border-rock-500 outline-none text-base font-extrabold" />
+            </div>
+
+            <button id="btn-transfer-continue" type="button" onclick="initiateTransferSecurityCheck()"
+              class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 hover:from-rock-700 hover:to-rock-600 text-white text-sm font-extrabold shadow-lg shadow-orange-200 transition">
+              Continue
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB: HISTORY -->
+        <div id="tab-history" class="hidden bg-white rounded-3xl border border-orange-100 shadow-sm p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 id="history-title" class="text-lg font-extrabold text-gray-900">Transaction History</h3>
+              <p id="history-sub" class="text-xs text-gray-500">All sent transfers and received Pix payments.</p>
+            </div>
+            <button type="button" onclick="refreshAllData()" class="px-3 py-1.5 rounded-xl bg-orange-50 text-rock-700 text-xs font-bold hover:bg-orange-100 transition">
+              Refresh
+            </button>
+          </div>
+          <div id="history-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB: SETTINGS (20) -->
+        <div id="tab-settings" class="hidden bg-white rounded-3xl border border-orange-100 shadow-sm p-6 space-y-4">
+          <div>
+            <h3 id="settings-title" class="text-lg font-extrabold text-gray-900">Bank Settings (20)</h3>
+            <p id="settings-sub" class="text-xs text-gray-500">Minors under 18 have 5 settings restricted and birth date locked.</p>
+          </div>
+
+          <div class="rounded-2xl bg-orange-50/70 border border-orange-100 p-4 space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span id="lbl-birth-setting" class="font-bold text-gray-600">Birth Date</span>
+              <div class="flex items-center gap-2">
+                <input id="settings-birth-input" type="date" onchange="updateBirthDateFromSettings()"
+                  class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white font-bold text-gray-800 disabled:bg-gray-100 disabled:text-gray-500" />
+                <span id="birth-lock-badge" class="hidden px-2.5 py-1 rounded-full bg-red-100 text-red-700 font-extrabold">LOCKED</span>
+              </div>
             </div>
           </div>
+
+          <div id="settings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
-
-        <!-- HISTORY TAB -->
-        <div id="tab-history" class="hidden space-y-4 fade-in">
-          <div class="px-1">
-            <h3 id="history-title" class="text-base font-bold text-gray-800">Transfer History</h3>
-            <p id="history-sub" class="text-xs text-gray-500">All Pix sent and received.</p>
-          </div>
-          <div id="history-list" class="space-y-3"></div>
-        </div>
-
-        <!-- SETTINGS TAB -->
-        <div id="tab-settings" class="hidden space-y-4 fade-in">
-          <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
-            <h3 id="cfg-holder-title" class="text-base font-bold text-gray-800">Account holder details</h3>
-            <div class="mt-3 space-y-2 text-sm">
-              <div class="flex justify-between">
-                <span id="cfg-name-label" class="text-gray-500">Name:</span>
-                <span id="cfg-name" class="font-semibold text-gray-800">-</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-gray-500">CPF / ID:</span>
-                <span id="cfg-cpf" class="font-mono font-semibold text-gray-800">-</span>
-              </div>
-              <div class="flex justify-between">
-                <span id="cfg-country-label" class="text-gray-500">Country:</span>
-                <span id="cfg-country" class="font-semibold text-gray-800">-</span>
-              </div>
-              <div class="pt-2 border-t border-gray-100">
-                <label id="cfg-birth-label" class="block text-xs font-semibold text-gray-500 mb-1">Birth date</label>
-                <input id="cfg-birth" type="text" readonly disabled
-                  class="w-full px-3 py-2 rounded-xl bg-gray-100 text-gray-500 font-semibold text-sm border border-gray-200 cursor-not-allowed" />
-                <p id="cfg-birth-locked" class="text-[11px] text-red-500 font-medium mt-1 flex items-center gap-1">
-                  Birth date cannot be changed
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-1">
-            <h3 id="cfg-20-title" class="text-base font-bold text-gray-800">20 Bank Settings</h3>
-            <p id="cfg-summary-text" class="text-xs text-gray-500">Loading settings...</p>
-          </div>
-          <div id="settings-20-list" class="space-y-2.5"></div>
-        </div>
-      </main>
-
-      <nav class="bg-white border-t border-orange-100 px-2 py-2 grid grid-cols-4 gap-1 sticky bottom-0 z-20">
-        <button type="button" onclick="switchMainTab('home')" id="nav-home" class="flex flex-col items-center gap-1 py-1.5 rounded-xl text-rock-600 bg-rock-50 font-semibold text-[11px] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
-          <span>Home</span>
-        </button>
-        <button type="button" onclick="switchMainTab('pix')" id="nav-pix" class="flex flex-col items-center gap-1 py-1.5 rounded-xl text-gray-400 hover:text-rock-600 font-semibold text-[11px] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" /></svg>
-          <span>Transfer</span>
-        </button>
-        <button type="button" onclick="switchMainTab('history')" id="nav-history" class="flex flex-col items-center gap-1 py-1.5 rounded-xl text-gray-400 hover:text-rock-600 font-semibold text-[11px] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" /></svg>
-          <span>History</span>
-        </button>
-        <button type="button" onclick="switchMainTab('settings')" id="nav-settings" class="flex flex-col items-center gap-1 py-1.5 rounded-xl text-gray-400 hover:text-rock-600 font-semibold text-[11px] transition">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-          <span>Settings</span>
-        </button>
-      </nav>
-    </section>
-
-    <!-- MODALS -->
-    <div id="modal-minor" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl fade-in text-center">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-        </div>
-        <h3 id="minor-modal-title" class="text-lg font-extrabold text-gray-800 mb-2">Attention!</h3>
-        <p id="minor-modal-body" class="text-sm text-gray-600 leading-relaxed mb-6">Are you a child? If yes, we can restrict some settings.</p>
-        <button type="button" onclick="acknowledgeMinorModal()" class="w-full py-3 bg-rock-500 hover:bg-rock-600 text-white font-bold rounded-2xl shadow-md transition active:scale-[0.98]">OK</button>
-      </div>
-    </div>
-
-    <div id="modal-pix-warning" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-      <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl fade-in text-center">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mb-4">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-        </div>
-        <h3 id="pix-warn-title" class="text-lg font-extrabold text-gray-800 mb-2">Security Warning</h3>
-        <p id="pix-warn-body" class="text-sm text-gray-600 leading-relaxed mb-3">Do you really want to proceed? This user may be suspicious — this transfer is not trustworthy.</p>
-        <p id="modal-pix-warning-reason" class="text-xs font-medium text-red-600 bg-red-50 rounded-xl p-2.5 mb-5"></p>
-        <div class="flex flex-col gap-2">
-          <button type="button" id="btn-pix-warn-continue" onclick="executePixTransfer()" class="w-full py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl shadow transition active:scale-[0.98]">Continue anyway</button>
-          <button type="button" id="btn-pix-warn-cancel" onclick="closePixWarningModal()" class="w-full py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-2xl transition">Cancel</button>
-        </div>
-      </div>
-    </div>
-
-    <div id="toast" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-xs w-[90%] bg-gray-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl text-center transition"></div>
+      </section>
+    </main>
   </div>
 
-  <script>
-    // Firebase Realtime Database config (exact credentials provided)
+  <!-- MINOR WARNING MODAL (BEFORE CREATE ACCOUNT) -->
+  <div id="modal-minor-warning" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center font-extrabold text-xl">!</div>
+      <h3 id="minor-modal-title" class="text-lg font-extrabold text-gray-900">Are you a child?</h3>
+      <p id="minor-modal-desc" class="text-sm text-gray-600 leading-relaxed">
+        If yes, we may restrict some settings. Press OK to continue creating your account.
+      </p>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeMinorModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmMinorModalAndCreate()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold hover:bg-rock-700">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FRONT-CAMERA AGE VERIFICATION MODAL -->
+  <div id="modal-camera-verify" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 my-auto fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="cam-modal-title" class="text-base font-extrabold text-gray-900">Front-Camera Age Verification</h3>
+          <p id="cam-status-text" class="text-xs text-gray-500">Requesting front camera...</p>
+        </div>
+        <span id="cam-strong-badge" class="px-2.5 py-1 rounded-full bg-rock-100 text-rock-700 text-[11px] font-extrabold">Strict AI</span>
+      </div>
+
+      <div class="relative w-full aspect-[3/4] bg-gray-950 rounded-2xl overflow-hidden flex items-center justify-center">
+        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+        <img id="cam-preview-img" alt="Selfie scan" class="hidden w-full h-full object-cover scale-x-[-1]" />
+        <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <div class="w-44 h-60 rounded-full border-4 border-dashed border-rock-400 shadow-[0_0_0_9999px_rgba(0,0,0,0.48)]"></div>
+          <span id="cam-face-prompt" class="mt-3 px-3.5 py-1.5 rounded-full bg-black/70 text-white text-xs font-extrabold tracking-wide">
+            Put your face here
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <select id="cam-age-mode" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-xs font-bold text-gray-700">
+          <option value="auto">Auto AI Detection</option>
+          <option value="adult">Force 18+ (Adult)</option>
+          <option value="minor">Force Under 18 (Minor)</option>
+        </select>
+        <label class="px-3 py-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-rock-700 text-xs font-extrabold text-center cursor-pointer transition">
+          <span id="cam-upload-label">Upload / Simulate Photo</span>
+          <input type="file" accept="image/*" capture="user" class="hidden" onchange="handleSelfieFile(event)" />
+        </label>
+      </div>
+
+      <p id="cam-fallback-note" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-xs text-amber-800 font-semibold"></p>
+      <p id="cam-result-box" class="hidden rounded-xl p-2.5 text-xs font-bold"></p>
+
+      <div class="flex gap-2">
+        <button type="button" onclick="closeCameraModal()" class="px-4 py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600 hover:bg-gray-50">
+          Close
+        </button>
+        <button id="cam-verify-btn" type="button" onclick="completeCameraAgeVerification()"
+          class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 hover:from-rock-700 hover:to-rock-600 text-white text-xs font-extrabold shadow-lg shadow-orange-200 transition">
+          Verify Age Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY WARNING MODAL (3-DAY OFFLINE / NO PIX) -->
+  <div id="modal-security-warning" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center font-extrabold text-xl">!</div>
+      <h3 id="sec-modal-title" class="text-lg font-extrabold text-gray-900">Do you really want to send?</h3>
+      <p id="sec-modal-desc" class="text-sm text-gray-600 leading-relaxed">
+        This user may be / this transfer is not reliable.
+      </p>
+      <ul id="sec-modal-reasons" class="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3 space-y-1 list-disc list-inside"></ul>
+      <div class="flex gap-2.5 pt-1">
+        <button id="sec-btn-cancel" type="button" onclick="closeSecurityModal()" class="flex-1 py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50">
+          Cancel
+        </button>
+        <button id="sec-btn-continue" type="button" onclick="executePixTransfer()" class="flex-1 py-3 rounded-2xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold">
+          Continue
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 id="receipt-title" class="text-lg font-extrabold text-gray-900">Pix Receipt</h3>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold">COMPLETED</span>
+      </div>
+      <div id="receipt-details" class="rounded-2xl bg-orange-50 border border-orange-100 p-4 text-xs space-y-2 font-medium"></div>
+      <div class="flex gap-2.5">
+        <button id="btn-download-receipt" type="button" onclick="downloadReceiptPNG()"
+          class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-rock-600 to-rock-500 text-white text-xs font-extrabold shadow-lg shadow-orange-200">
+          Download Receipt (PNG)
+        </button>
+        <button type="button" onclick="closeReceiptModal()" class="px-4 py-3 rounded-2xl border border-gray-200 text-xs font-bold text-gray-700">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-gray-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, get, update, push } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyArC872DnSB3EBLNpl-Lxajo9rEbS2UlCc",
       authDomain: "ventilador-pay.firebaseapp.com",
@@ -472,1223 +477,1111 @@
       measurementId: "G-DBLHR13NDB"
     };
 
-    let db = null;
+    let rtdb = null;
+    let rtdbConnected = false;
     try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-    } catch (e) {
-      console.warn("Firebase init warning:", e);
+      const app = initializeApp(firebaseConfig);
+      rtdb = getDatabase(app);
+      rtdbConnected = true;
+    } catch (err) {
+      console.warn("Firebase RTDB init fallback:", err);
     }
 
-    // World countries with ISO code, name, language code, currency code & symbol
+    // World countries with language & currency mapping
     const WORLD_COUNTRIES = [
       { code: "US", name: "United States", lang: "en", currency: "USD", symbol: "$" },
       { code: "BR", name: "Brazil", lang: "pt", currency: "BRL", symbol: "R$" },
       { code: "IN", name: "India", lang: "hi", currency: "INR", symbol: "₹" },
-      { code: "PT", name: "Portugal", lang: "pt", currency: "EUR", symbol: "€" },
-      { code: "GB", name: "United Kingdom", lang: "en", currency: "GBP", symbol: "£" },
       { code: "ES", name: "Spain", lang: "es", currency: "EUR", symbol: "€" },
       { code: "MX", name: "Mexico", lang: "es", currency: "MXN", symbol: "$" },
       { code: "AR", name: "Argentina", lang: "es", currency: "ARS", symbol: "$" },
-      { code: "FR", name: "France", lang: "fr", currency: "EUR", symbol: "€" },
+      { code: "PT", name: "Portugal", lang: "pt", currency: "EUR", symbol: "€" },
+      { code: "GB", name: "United Kingdom", lang: "en", currency: "GBP", symbol: "£" },
       { code: "CA", name: "Canada", lang: "en", currency: "CAD", symbol: "CA$" },
+      { code: "AU", name: "Australia", lang: "en", currency: "AUD", symbol: "A$" },
       { code: "DE", name: "Germany", lang: "de", currency: "EUR", symbol: "€" },
+      { code: "FR", name: "France", lang: "fr", currency: "EUR", symbol: "€" },
       { code: "IT", name: "Italy", lang: "it", currency: "EUR", symbol: "€" },
       { code: "JP", name: "Japan", lang: "ja", currency: "JPY", symbol: "¥" },
-      { code: "KR", name: "South Korea", lang: "ko", currency: "KRW", symbol: "₩" },
       { code: "CN", name: "China", lang: "zh", currency: "CNY", symbol: "¥" },
+      { code: "KR", name: "South Korea", lang: "ko", currency: "KRW", symbol: "₩" },
+      { code: "RU", name: "Russia", lang: "ru", currency: "RUB", symbol: "₽" },
       { code: "SA", name: "Saudi Arabia", lang: "ar", currency: "SAR", symbol: "﷼" },
       { code: "AE", name: "United Arab Emirates", lang: "ar", currency: "AED", symbol: "د.إ" },
-      { code: "RU", name: "Russia", lang: "ru", currency: "RUB", symbol: "₽" },
-      { code: "AU", name: "Australia", lang: "en", currency: "AUD", symbol: "A$" },
-      { code: "AF", name: "Afghanistan", lang: "en", currency: "AFN", symbol: "؋" },
-      { code: "AL", name: "Albania", lang: "en", currency: "ALL", symbol: "L" },
-      { code: "DZ", name: "Algeria", lang: "ar", currency: "DZD", symbol: "د.ج" },
-      { code: "AO", name: "Angola", lang: "pt", currency: "AOA", symbol: "Kz" },
-      { code: "AT", name: "Austria", lang: "de", currency: "EUR", symbol: "€" },
-      { code: "BE", name: "Belgium", lang: "fr", currency: "EUR", symbol: "€" },
-      { code: "BO", name: "Bolivia", lang: "es", currency: "BOB", symbol: "Bs" },
-      { code: "CL", name: "Chile", lang: "es", currency: "CLP", symbol: "$" },
-      { code: "CO", name: "Colombia", lang: "es", currency: "COP", symbol: "$" },
-      { code: "CR", name: "Costa Rica", lang: "es", currency: "CRC", symbol: "₡" },
-      { code: "DO", name: "Dominican Republic", lang: "es", currency: "DOP", symbol: "RD$" },
-      { code: "EC", name: "Ecuador", lang: "es", currency: "USD", symbol: "$" },
-      { code: "EG", name: "Egypt", lang: "ar", currency: "EGP", symbol: "E£" },
-      { code: "SV", name: "El Salvador", lang: "es", currency: "USD", symbol: "$" },
-      { code: "FI", name: "Finland", lang: "en", currency: "EUR", symbol: "€" },
-      { code: "GR", name: "Greece", lang: "en", currency: "EUR", symbol: "€" },
-      { code: "GT", name: "Guatemala", lang: "es", currency: "GTQ", symbol: "Q" },
-      { code: "HN", name: "Honduras", lang: "es", currency: "HNL", symbol: "L" },
-      { code: "IE", name: "Ireland", lang: "en", currency: "EUR", symbol: "€" },
-      { code: "IL", name: "Israel", lang: "en", currency: "ILS", symbol: "₪" },
-      { code: "MA", name: "Morocco", lang: "ar", currency: "MAD", symbol: "د.م." },
-      { code: "MZ", name: "Mozambique", lang: "pt", currency: "MZN", symbol: "MT" },
-      { code: "NL", name: "Netherlands", lang: "en", currency: "EUR", symbol: "€" },
-      { code: "NZ", name: "New Zealand", lang: "en", currency: "NZD", symbol: "NZ$" },
+      { code: "ZA", name: "South Africa", lang: "en", currency: "ZAR", symbol: "R" },
       { code: "NG", name: "Nigeria", lang: "en", currency: "NGN", symbol: "₦" },
-      { code: "NO", name: "Norway", lang: "en", currency: "NOK", symbol: "kr" },
-      { code: "PA", name: "Panama", lang: "es", currency: "PAB", symbol: "B/." },
-      { code: "PY", name: "Paraguay", lang: "es", currency: "PYG", symbol: "₲" },
+      { code: "CO", name: "Colombia", lang: "es", currency: "COP", symbol: "$" },
+      { code: "CL", name: "Chile", lang: "es", currency: "CLP", symbol: "$" },
       { code: "PE", name: "Peru", lang: "es", currency: "PEN", symbol: "S/" },
+      { code: "NL", name: "Netherlands", lang: "nl", currency: "EUR", symbol: "€" },
+      { code: "SE", name: "Sweden", lang: "sv", currency: "SEK", symbol: "kr" },
+      { code: "NO", name: "Norway", lang: "no", currency: "NOK", symbol: "kr" },
+      { code: "CH", name: "Switzerland", lang: "de", currency: "CHF", symbol: "CHF " },
+      { code: "PL", name: "Poland", lang: "pl", currency: "PLN", symbol: "zł" },
+      { code: "TR", name: "Turkey", lang: "tr", currency: "TRY", symbol: "₺" },
+      { code: "ID", name: "Indonesia", lang: "id", currency: "IDR", symbol: "Rp" },
+      { code: "TH", name: "Thailand", lang: "th", currency: "THB", symbol: "฿" },
+      { code: "VN", name: "Vietnam", lang: "vi", currency: "VND", symbol: "₫" },
       { code: "PH", name: "Philippines", lang: "en", currency: "PHP", symbol: "₱" },
-      { code: "PL", name: "Poland", lang: "en", currency: "PLN", symbol: "zł" },
-      { code: "QA", name: "Qatar", lang: "ar", currency: "QAR", symbol: "ر.ق" },
-      { code: "SE", name: "Sweden", lang: "en", currency: "SEK", symbol: "kr" },
-      { code: "CH", name: "Switzerland", lang: "de", currency: "CHF", symbol: "CHF" },
-      { code: "TR", name: "Turkey", lang: "en", currency: "TRY", symbol: "₺" },
-      { code: "UA", name: "Ukraine", lang: "ru", currency: "UAH", symbol: "₴" },
-      { code: "UY", name: "Uruguay", lang: "es", currency: "UYU", symbol: "$U" },
-      { code: "VE", name: "Venezuela", lang: "es", currency: "VES", symbol: "Bs.S" },
-      { code: "VN", name: "Vietnam", lang: "en", currency: "VND", symbol: "₫" },
-      { code: "ZA", name: "South Africa", lang: "en", currency: "ZAR", symbol: "R" }
+      { code: "EG", name: "Egypt", lang: "ar", currency: "EGP", symbol: "E£" },
+      { code: "NZ", name: "New Zealand", lang: "en", currency: "NZD", symbol: "NZ$" },
+      { code: "IE", name: "Ireland", lang: "en", currency: "EUR", symbol: "€" },
+      { code: "BE", name: "Belgium", lang: "fr", currency: "EUR", symbol: "€" },
+      { code: "AT", name: "Austria", lang: "de", currency: "EUR", symbol: "€" },
+      { code: "DK", name: "Denmark", lang: "da", currency: "DKK", symbol: "kr" },
+      { code: "FI", name: "Finland", lang: "fi", currency: "EUR", symbol: "€" },
+      { code: "GR", name: "Greece", lang: "el", currency: "EUR", symbol: "€" },
+      { code: "CZ", name: "Czechia", lang: "cs", currency: "CZK", symbol: "Kč" },
+      { code: "HU", name: "Hungary", lang: "hu", currency: "HUF", symbol: "Ft" },
+      { code: "RO", name: "Romania", lang: "ro", currency: "RON", symbol: "lei" },
+      { code: "UA", name: "Ukraine", lang: "uk", currency: "UAH", symbol: "₴" },
+      { code: "IL", name: "Israel", lang: "he", currency: "ILS", symbol: "₪" },
+      { code: "MY", name: "Malaysia", lang: "ms", currency: "MYR", symbol: "RM" },
+      { code: "SG", name: "Singapore", lang: "en", currency: "SGD", symbol: "S$" },
+      { code: "UY", name: "Uruguay", lang: "es", currency: "UYU", symbol: "$U" }
     ];
 
     const I18N = {
       en: {
-        slogan: "Your orange digital bank",
-        welcomeBack: "Welcome back!",
-        loginSub: "Sign in with your CPF/ID and password.",
-        registerHeading: "Open your RockPay account",
-        registerSub: "Start with $0.00 balance and instant Pix.",
-        tabLogin: "Sign in", tabRegister: "Create account",
-        cpf: "CPF / ID", password: "Password", passwordPh: "Enter your password", createPasswordPh: "Create a password",
-        btnLogin: "Sign in to account", fullName: "Full name", birthDate: "Birth date", country: "Country",
-        selectCountry: "Select your country", btnRegister: "Create account",
-        startZero: "When creating a RockPay account, you start with a balance of",
-        minorInline: "Under 18 detected. Some settings will be restricted.",
-        loadingTitle: "Preparing 1,000 bank settings...",
-        loadingDetail: "Initializing security modules...",
-        ageVerifyTitle: "Age verification", ageVerifyBirthLabel: "Registered birth date",
-        ageVerifyLocked: "Birth date cannot be changed", ageVerifyBtn: "Go to bank dashboard",
-        adultMsg: "Verification complete! You are 18 or older. All <strong>20 settings</strong> are unlocked.",
-        minorMsg: "Our AI detected you are <strong>under 18</strong>. For safety, <strong>5 of the 20 settings</strong> are locked.",
-        hello: "Hello,", adult: "Adult", minorBadge: "Minor · Restricted", availableBalance: "Available balance",
-        pix: "Pix", history: "History", settings20: "Settings (20)", yourKey: "Your Pix key (CPF)", copy: "Copy",
-        recent: "Recent activity", seeAll: "See all", noTransfers: "No transfers yet.",
-        receivePix: "Receive Pix", receivePixSub: "Share your CPF so someone can transfer to you.", copyCpf: "Copy your CPF",
-        sendPix: "Send Pix", sendPixSub: "Enter the person's CPF or name to find them.", searchPh: "Enter CPF or person's name",
-        search: "Search", selectedRecipient: "Selected recipient", change: "Change",
-        amountLabel: "How much do you want to transfer?", continueBtn: "Continue",
-        pixSuccess: "Pix completed!", downloadReceipt: "Download receipt", anotherTransfer: "Make another transfer",
-        historyTitle: "Transfer History", historySub: "All Pix sent and received.",
-        holderDetails: "Account holder details", nameLabel: "Name:", countryLabel: "Country:",
-        settingsTitle: "20 Bank Settings", lockedByAge: "Locked by age verification", active: "Active",
-        navHome: "Home", navTransfer: "Transfer", navHistory: "History", navSettings: "Settings",
-        minorTitle: "Attention!", minorBody: "Are you a child? If yes, we can restrict some settings.",
-        pixWarnTitle: "Security Warning", pixWarnBody: "Do you really want to proceed? This user may be suspicious — this transfer is not trustworthy.",
-        pixWarnContinue: "Continue anyway", cancel: "Cancel",
-        sent: "Pix sent", received: "Pix received", receipt: "Receipt"
+        subtitle: "Instant Orange Banking",
+        logout: "Log out",
+        authTitle: "Welcome to RockPay",
+        authDesc: "Start with 0 balance. Instant transfers and smart age safety.",
+        signIn: "Sign In",
+        createAccount: "Create Account",
+        cpfLabel: "CPF / Pix Key",
+        regCpfLabel: "CPF",
+        passwordLabel: "Password",
+        nameLabel: "Full Name",
+        birthLabel: "Birth Date",
+        countryLabel: "Country (sets app language & currency)",
+        minorWarningTitle: "Are you a child?",
+        minorWarningDesc: "If yes, we may restrict some settings. Press OK to continue creating your account.",
+        minorInline: "Warning: Under 18 detected. We may restrict some settings after OK.",
+        loadingTitle: "Preparing the 1,000 settings...",
+        loadingSub: "Calibrating security rules, Pix routing, and limits.",
+        camTitle: "Front-Camera Age Verification",
+        camRequesting: "Requesting front camera...",
+        camScanning: "Face oval ready. Align your face and verify.",
+        camFacePrompt: "Put your face here",
+        camUpload: "Upload / Simulate Photo",
+        camVerifyBtn: "Verify Age Now",
+        camFallback: "Camera unavailable or denied. You can upload/simulate a photo below.",
+        ageSummaryTitle: "Age Verification",
+        adultSummary: "Verified 18+. All 20 bank settings are unlocked.",
+        minorSummary: "Detected under 18. 5 of 20 settings are restricted and birth date is locked.",
+        lockedStatus: "LOCKED (Minor)",
+        unlockedStatus: "UNLOCKED (18+)",
+        scanAgain: "Scan Face Again",
+        continueDash: "Continue to RockPay",
+        unverifiedBanner: "Age verification is required. Complete front-camera face scan to verify your account.",
+        verifyWithCam: "Verify with Camera",
+        accountHolder: "Account Holder",
+        availableBalance: "Available Balance",
+        copyCpf: "Copy CPF / Pix Key",
+        testDeposit: "+ Test Deposit (100)",
+        tabTransfer: "Send Pix / Transfer",
+        tabHistory: "History",
+        tabSettings: "Settings (20)",
+        findBtn: "Find",
+        transferSub: "Search recipient by CPF or Name.",
+        amountLabel: "Amount to transfer",
+        continueBtn: "Continue",
+        secTitle: "Do you really want to send?",
+        secDesc: "This user may be / this transfer is not reliable.",
+        secReasonOffline: "Recipient has been offline for the last 3 days.",
+        secReasonPix: "Recipient has made no Pix transfers in the last 3 days.",
+        cancelBtn: "Cancel",
+        receiptTitle: "Pix Receipt",
+        downloadReceipt: "Download Receipt (PNG)",
+        settingsSub: "Minors under 18 have 5 settings restricted and birth date locked.",
+        trusted: "Trusted (3d)",
+        untrusted: "Unverified (3d)"
       },
       pt: {
-        slogan: "Seu banco digital laranja",
-        welcomeBack: "Bem-vindo de volta!",
-        loginSub: "Acesse sua conta com seu CPF e senha.",
-        registerHeading: "Abra sua conta RockPay",
-        registerSub: "Comece com saldo inicial e Pix instantâneo.",
-        tabLogin: "Entrar", tabRegister: "Criar conta",
-        cpf: "CPF", password: "Senha", passwordPh: "Digite sua senha", createPasswordPh: "Crie uma senha",
-        btnLogin: "Entrar na conta", fullName: "Nome completo", birthDate: "Data de nascimento", country: "País",
-        selectCountry: "Selecione seu país", btnRegister: "Criar conta",
-        startZero: "Ao criar uma conta no RockPay, você inicia com saldo de",
-        minorInline: "Menor de 18 anos detectado. Algumas configurações serão restritas.",
-        loadingTitle: "Preparando as mil configurações do banco...",
-        loadingDetail: "Inicializando módulos de segurança...",
-        ageVerifyTitle: "Verificação de idade", ageVerifyBirthLabel: "Data de nascimento registrada",
-        ageVerifyLocked: "Não é possível alterar a data de nascimento", ageVerifyBtn: "Ir para o painel do banco",
-        adultMsg: "Verificação concluída! Você tem 18 anos ou mais. Todas as <strong>20 configurações</strong> estão liberadas.",
-        minorMsg: "Nossa IA detectou que você tem <strong>menos de 18 anos</strong>. <strong>5 das 20 configurações</strong> foram bloqueadas.",
-        hello: "Olá,", adult: "Adulto", minorBadge: "Menor · Restrito", availableBalance: "Saldo disponível",
-        pix: "Pix", history: "Histórico", settings20: "Config. (20)", yourKey: "Sua chave Pix (CPF)", copy: "Copiar",
-        recent: "Últimas movimentações", seeAll: "Ver tudo", noTransfers: "Nenhuma transferência ainda.",
-        receivePix: "Receber Pix", receivePixSub: "Compartilhe seu CPF para que alguém possa transferir para você.", copyCpf: "Copiar seu CPF",
-        sendPix: "Enviar Pix", sendPixSub: "Digite o CPF ou o nome da pessoa para encontrar.", searchPh: "Digite o CPF ou o nome",
-        search: "Buscar", selectedRecipient: "Destinatário selecionado", change: "Trocar",
-        amountLabel: "Qual valor você quer transferir?", continueBtn: "Continuar",
-        pixSuccess: "Pix realizado com sucesso!", downloadReceipt: "Baixar comprovante", anotherTransfer: "Fazer outra transferência",
-        historyTitle: "Histórico de Transferências", historySub: "Todos os Pix enviados e recebidos.",
-        holderDetails: "Dados do titular", nameLabel: "Nome:", countryLabel: "País:",
-        settingsTitle: "20 Configurações do Banco", lockedByAge: "Bloqueado pela verificação de idade", active: "Ativa",
-        navHome: "Início", navTransfer: "Transferir", navHistory: "Histórico", navSettings: "Config.",
-        minorTitle: "Atenção!", minorBody: "Você é criança? Caso sim, podemos restringir algumas configurações.",
-        pixWarnTitle: "Aviso de Segurança", pixWarnBody: "Quer mesmo fazer? Este usuário pode ser suspeito — esta transferência não é confiável.",
-        pixWarnContinue: "Continuar mesmo assim", cancel: "Cancelar",
-        sent: "Pix enviado", received: "Pix recebido", receipt: "Comprovante"
+        subtitle: "Banco Digital Laranja",
+        logout: "Sair",
+        authTitle: "Bem-vindo ao RockPay",
+        authDesc: "Comece com saldo zero. Transferências Pix e segurança por idade.",
+        signIn: "Entrar",
+        createAccount: "Criar Conta",
+        cpfLabel: "CPF / Chave Pix",
+        regCpfLabel: "CPF",
+        passwordLabel: "Senha",
+        nameLabel: "Nome Completo",
+        birthLabel: "Data de Nascimento",
+        countryLabel: "País (define idioma e moeda do app)",
+        minorWarningTitle: "Você é criança?",
+        minorWarningDesc: "Caso sim, poderemos restringir algumas configurações. Aperte OK para continuar.",
+        minorInline: "Aviso: Menor de 18 anos detectado. Podemos restringir configurações após OK.",
+        loadingTitle: "Preparando as 1.000 configurações...",
+        loadingSub: "Calibrando regras de segurança, rotas Pix e limites.",
+        camTitle: "Verificação de Idade por Câmera Frontal",
+        camRequesting: "Solicitando câmera frontal...",
+        camScanning: "Círculo pronto. Encaixe seu rosto e verifique.",
+        camFacePrompt: "Bote seu rosto aqui",
+        camUpload: "Enviar / Simular Foto",
+        camVerifyBtn: "Verificar Idade Agora",
+        camFallback: "Câmera indisponível ou negada. Use o envio/simulação abaixo.",
+        ageSummaryTitle: "Verificação de Idade",
+        adultSummary: "Verificado 18+. Todas as 20 configurações estão liberadas.",
+        minorSummary: "Menor de 18 detectado. 5 das 20 configurações estão bloqueadas e a data é travada.",
+        lockedStatus: "TRAVADA (Menor)",
+        unlockedStatus: "LIBERADA (18+)",
+        scanAgain: "Escanear Novamente",
+        continueDash: "Ir para o RockPay",
+        unverifiedBanner: "Verificação de idade pendente. Faça a verificação por câmera frontal.",
+        verifyWithCam: "Verificar com Câmera",
+        accountHolder: "Titular da Conta",
+        availableBalance: "Saldo Disponível",
+        copyCpf: "Copiar CPF / Chave Pix",
+        testDeposit: "+ Depósito Teste (100)",
+        tabTransfer: "Enviar Pix / Transferir",
+        tabHistory: "Histórico",
+        tabSettings: "Configurações (20)",
+        findBtn: "Buscar",
+        transferSub: "Busque o destinatário por CPF ou Nome.",
+        amountLabel: "Valor para transferir",
+        continueBtn: "Continuar",
+        secTitle: "Quer mesmo fazer?",
+        secDesc: "Esse usuário pode ser / esta transferência não é confiável.",
+        secReasonOffline: "Destinatário ficou offline nos últimos 3 dias.",
+        secReasonPix: "Destinatário não fez nenhuma transferência Pix nos últimos 3 dias.",
+        cancelBtn: "Cancelar",
+        receiptTitle: "Comprovante Pix",
+        downloadReceipt: "Baixar Comprovante (PNG)",
+        settingsSub: "Menores de 18 têm 5 configurações bloqueadas e data travada.",
+        trusted: "Confiável (3d)",
+        untrusted: "Alerta (3d)"
       },
       hi: {
-        slogan: "आपका ऑरेंज डिजिटल बैंक",
-        welcomeBack: "वापसी पर स्वागत है!",
-        loginSub: "अपने CPF/ID और पासवर्ड से साइन इन करें।",
-        registerHeading: "RockPay खाता खोलें",
-        registerSub: "शुरुआती बैलेंस और तुरंत Pix के साथ शुरू करें।",
-        tabLogin: "साइन इन", tabRegister: "खाता बनाएं",
-        cpf: "CPF / ID", password: "पासवर्ड", passwordPh: "पासवर्ड दर्ज करें", createPasswordPh: "पासवर्ड बनाएं",
-        btnLogin: "खाते में प्रवेश करें", fullName: "पूरा नाम", birthDate: "जन्म तिथि", country: "देश",
-        selectCountry: "अपना देश चुनें", btnRegister: "खाता बनाएं",
-        startZero: "RockPay खाता बनाते समय आपका शुरुआती बैलेंस है",
-        minorInline: "18 से कम उम्र। कुछ सेटिंग्स सीमित होंगी।",
-        loadingTitle: "बैंक की 1,000 सेटिंग्स तैयार हो रही हैं...",
-        loadingDetail: "सुरक्षा मॉड्यूल शुरू हो रहे हैं...",
-        ageVerifyTitle: "आयु सत्यापन", ageVerifyBirthLabel: "पंजीकृत जन्म तिथि",
-        ageVerifyLocked: "जन्म तिथि बदली नहीं जा सकती", ageVerifyBtn: "डैशबोर्ड पर जाएं",
-        adultMsg: "सत्यापन पूरा! आपकी आयु 18+ है। सभी <strong>20 सेटिंग्स</strong> खुली हैं।",
-        minorMsg: "हमारी AI ने पाया कि आप <strong>18 से कम</strong> हैं। <strong>20 में से 5 सेटिंग्स</strong> लॉक हैं।",
-        hello: "नमस्ते,", adult: "वयस्क", minorBadge: "नाबालिग · सीमित", availableBalance: "उपलब्ध बैलेंस",
-        pix: "Pix", history: "इतिहास", settings20: "सेटिंग्स (20)", yourKey: "आपकी Pix कुंजी", copy: "कॉपी",
-        recent: "हाल की गतिविधि", seeAll: "सभी देखें", noTransfers: "अभी तक कोई ट्रांसफ़र नहीं।",
-        receivePix: "Pix प्राप्त करें", receivePixSub: "ट्रांसफ़र पाने के लिए अपना CPF साझा करें।", copyCpf: "CPF कॉपी करें",
-        sendPix: "Pix भेजें", sendPixSub: "व्यक्ति का CPF या नाम दर्ज करें।", searchPh: "CPF या नाम दर्ज करें",
-        search: "खोजें", selectedRecipient: "चयनित प्राप्तकर्ता", change: "बदलें",
-        amountLabel: "आप कितना ट्रांसफ़र करना चाहते हैं?", continueBtn: "जारी रखें",
-        pixSuccess: "Pix सफल!", downloadReceipt: "रसीद डाउनलोड करें", anotherTransfer: "दूसरा ट्रांसफ़र करें",
-        historyTitle: "ट्रांसफ़र इतिहास", historySub: "भेजे और प्राप्त किए गए सभी Pix।",
-        holderDetails: "खाताधारक विवरण", nameLabel: "नाम:", countryLabel: "देश:",
-        settingsTitle: "बैंक की 20 सेटिंग्स", lockedByAge: "आयु सत्यापन द्वारा लॉक", active: "सक्रिय",
-        navHome: "होम", navTransfer: "ट्रांसफ़र", navHistory: "इतिहास", navSettings: "सेटिंग्स",
-        minorTitle: "ध्यान दें!", minorBody: "क्या आप बच्चे हैं? कुछ सेटिंग्स सीमित हो सकती हैं।",
-        pixWarnTitle: "सुरक्षा चेतावनी", pixWarnBody: "क्या आप वाकई जारी रखना चाहते हैं? यह ट्रांसफ़र विश्वसनीय नहीं है।",
-        pixWarnContinue: "फिर भी जारी रखें", cancel: "रद्द करें",
-        sent: "Pix भेजा गया", received: "Pix प्राप्त हुआ", receipt: "रसीद"
+        subtitle: "इंस्टेंट ऑरेंज बैंकिंग",
+        logout: "लॉग आउट",
+        authTitle: "RockPay में आपका स्वागत है",
+        authDesc: "0 बैलेंस से शुरू करें। तुरंत ट्रांसफर और आयु सुरक्षा।",
+        signIn: "साइन इन",
+        createAccount: "खाता बनाएं",
+        cpfLabel: "CPF / पिक्स कुंजी",
+        regCpfLabel: "CPF",
+        passwordLabel: "पासवर्ड",
+        nameLabel: "पूरा नाम",
+        birthLabel: "जन्म तिथि",
+        countryLabel: "देश (ऐप की भाषा और मुद्रा बदलता है)",
+        minorWarningTitle: "क्या आप बच्चे हैं?",
+        minorWarningDesc: "यदि हाँ, तो हम कुछ सेटिंग्स सीमित कर सकते हैं। OK दबाएं।",
+        minorInline: "चेतावनी: 18 से कम उम्र। OK के बाद सेटिंग्स सीमित हो सकती हैं।",
+        loadingTitle: "1,000 सेटिंग्स तैयार की जा रही हैं...",
+        loadingSub: "सुरक्षा नियम और सीमाएं तैयार हो रही हैं।",
+        camTitle: "फ्रंट कैमरा आयु सत्यापन",
+        camRequesting: "फ्रंट कैमरा माँगा जा रहा है...",
+        camScanning: "अपना चेहरा अंडाकार में रखें और सत्यापित करें।",
+        camFacePrompt: "अपना चेहरा यहाँ रखें",
+        camUpload: "फ़ोटो अपलोड / सिम्युलेट करें",
+        camVerifyBtn: "अभी आयु सत्यापित करें",
+        camFallback: "कैमरा उपलब्ध नहीं है। नीचे फ़ोटो अपलोड करें।",
+        ageSummaryTitle: "आयु सत्यापन",
+        adultSummary: "18+ सत्यापित। सभी 20 सेटिंग्स खुली हैं।",
+        minorSummary: "18 से कम पाया गया। 20 में से 5 सेटिंग्स लॉक हैं।",
+        lockedStatus: "लॉक (नाबालिग)",
+        unlockedStatus: "खुला (18+)",
+        scanAgain: "फिर स्कैन करें",
+        continueDash: "RockPay पर जाएं",
+        unverifiedBanner: "आयु सत्यापन आवश्यक है। फ्रंट कैमरा स्कैन पूरा करें।",
+        verifyWithCam: "कैमरे से सत्यापित करें",
+        accountHolder: "खाता धारक",
+        availableBalance: "उपलब्ध बैलेंस",
+        copyCpf: "CPF / पिक्स कॉपी करें",
+        testDeposit: "+ टेस्ट जमा (100)",
+        tabTransfer: "पिक्स भेजें",
+        tabHistory: "इतिहास",
+        tabSettings: "सेटिंग्स (20)",
+        findBtn: "खोजें",
+        transferSub: "CPF या नाम से प्राप्तकर्ता खोजें।",
+        amountLabel: "ट्रांसफर राशि",
+        continueBtn: "जारी रखें",
+        secTitle: "क्या आप वाकई भेजना चाहते हैं?",
+        secDesc: "यह उपयोगकर्ता / ट्रांसफर विश्वसनीय नहीं हो सकता है।",
+        secReasonOffline: "प्राप्तकर्ता पिछले 3 दिनों से ऑफ़लाइन है।",
+        secReasonPix: "प्राप्तकर्ता ने पिछले 3 दिनों में कोई पिक्स नहीं किया।",
+        cancelBtn: "रद्द करें",
+        receiptTitle: "पिक्स रसीद",
+        downloadReceipt: "रसीद डाउनलोड करें (PNG)",
+        settingsSub: "18 से कम उम्र के लिए 5 सेटिंग्स लॉक हैं।",
+        trusted: "विश्वसनीय (3d)",
+        untrusted: "चेतावनी (3d)"
       },
       es: {
-        slogan: "Tu banco digital naranja", welcomeBack: "¡Bienvenido de nuevo!", loginSub: "Inicia sesión con tu CPF y contraseña.",
-        registerHeading: "Abre tu cuenta RockPay", registerSub: "Empieza con saldo inicial y Pix instantáneo.",
-        tabLogin: "Entrar", tabRegister: "Crear cuenta", cpf: "CPF / ID", password: "Contraseña",
-        passwordPh: "Ingresa tu contraseña", createPasswordPh: "Crea una contraseña", btnLogin: "Iniciar sesión",
-        fullName: "Nombre completo", birthDate: "Fecha de nacimiento", country: "País", selectCountry: "Selecciona tu país",
-        btnRegister: "Crear cuenta", startZero: "Al crear una cuenta RockPay comienzas con",
-        minorInline: "Menor de 18 detectado. Algunas funciones se restringirán.",
-        loadingTitle: "Preparando 1,000 ajustes del banco...", loadingDetail: "Iniciando módulos de seguridad...",
-        ageVerifyTitle: "Verificación de edad", ageVerifyBirthLabel: "Fecha registrada",
-        ageVerifyLocked: "No se puede cambiar la fecha de nacimiento", ageVerifyBtn: "Ir al panel",
-        adultMsg: "¡Verificación completa! Tienes 18+ años. Los <strong>20 ajustes</strong> están activos.",
-        minorMsg: "Nuestra IA detectó que eres <strong>menor de 18</strong>. <strong>5 de 20 ajustes</strong> bloqueados.",
-        hello: "Hola,", adult: "Adulto", minorBadge: "Menor · Restringido", availableBalance: "Saldo disponible",
-        pix: "Pix", history: "Historial", settings20: "Ajustes (20)", yourKey: "Tu clave Pix", copy: "Copiar",
-        recent: "Actividad reciente", seeAll: "Ver todo", noTransfers: "Sin transferencias aún.",
-        receivePix: "Recibir Pix", receivePixSub: "Comparte tu CPF para recibir transferencias.", copyCpf: "Copiar CPF",
-        sendPix: "Enviar Pix", sendPixSub: "Busca por CPF o nombre.", searchPh: "CPF o nombre",
-        search: "Buscar", selectedRecipient: "Destinatario", change: "Cambiar",
-        amountLabel: "¿Cuánto deseas transferir?", continueBtn: "Continuar",
-        pixSuccess: "¡Pix completado!", downloadReceipt: "Descargar comprobante", anotherTransfer: "Otra transferencia",
-        historyTitle: "Historial", historySub: "Todos los Pix enviados y recibidos.",
-        holderDetails: "Datos del titular", nameLabel: "Nombre:", countryLabel: "País:",
-        settingsTitle: "20 Ajustes del Banco", lockedByAge: "Bloqueado por edad", active: "Activo",
-        navHome: "Inicio", navTransfer: "Enviar", navHistory: "Historial", navSettings: "Ajustes",
-        minorTitle: "¡Atención!", minorBody: "¿Eres un niño? Podemos restringir algunos ajustes.",
-        pixWarnTitle: "Aviso de Seguridad", pixWarnBody: "¿Deseas continuar? Esta transferencia puede no ser confiable.",
-        pixWarnContinue: "Continuar de todos modos", cancel: "Cancelar",
-        sent: "Pix enviado", received: "Pix recibido", receipt: "Comprobante"
-      },
-      fr: {
-        slogan: "Votre banque numérique orange", welcomeBack: "Bon retour !", loginSub: "Connectez-vous avec CPF et mot de passe.",
-        registerHeading: "Ouvrez votre compte RockPay", registerSub: "Démarrez avec Pix instantané.",
-        tabLogin: "Connexion", tabRegister: "Créer un compte", cpf: "CPF / ID", password: "Mot de passe",
-        passwordPh: "Entrez votre mot de passe", createPasswordPh: "Créez un mot de passe", btnLogin: "Se connecter",
-        fullName: "Nom complet", birthDate: "Date de naissance", country: "Pays", selectCountry: "Choisissez un pays",
-        btnRegister: "Créer un compte", startZero: "En créant un compte RockPay, votre solde initial est",
-        minorInline: "Moins de 18 ans détecté. Restrictions possibles.",
-        loadingTitle: "Préparation de 1 000 paramètres...", loadingDetail: "Initialisation de la sécurité...",
-        ageVerifyTitle: "Vérification de l'âge", ageVerifyBirthLabel: "Date enregistrée",
-        ageVerifyLocked: "Date de naissance verrouillée", ageVerifyBtn: "Aller au tableau de bord",
-        adultMsg: "Vérification réussie ! Les <strong>20 paramètres</strong> sont actifs.",
-        minorMsg: "Moins de 18 ans détecté. <strong>5 des 20 paramètres</strong> sont verrouillés.",
-        hello: "Bonjour,", adult: "Adulte", minorBadge: "Mineur · Limité", availableBalance: "Solde disponible",
-        pix: "Pix", history: "Historique", settings20: "Paramètres (20)", yourKey: "Votre clé Pix", copy: "Copier",
-        recent: "Activité récente", seeAll: "Tout voir", noTransfers: "Aucun virement.",
-        receivePix: "Recevoir Pix", receivePixSub: "Partagez votre CPF.", copyCpf: "Copier CPF",
-        sendPix: "Envoyer Pix", sendPixSub: "Recherchez par CPF ou nom.", searchPh: "CPF ou nom",
-        search: "Rechercher", selectedRecipient: "Bénéficiaire", change: "Changer",
-        amountLabel: "Montant à transférer ?", continueBtn: "Continuer",
-        pixSuccess: "Pix effectué !", downloadReceipt: "Télécharger le reçu", anotherTransfer: "Nouveau virement",
-        historyTitle: "Historique", historySub: "Tous les Pix envoyés et reçus.",
-        holderDetails: "Titulaire", nameLabel: "Nom :", countryLabel: "Pays :",
-        settingsTitle: "20 Paramètres", lockedByAge: "Verrouillé par âge", active: "Actif",
-        navHome: "Accueil", navTransfer: "Envoyer", navHistory: "Historique", navSettings: "Réglages",
-        minorTitle: "Attention !", minorBody: "Êtes-vous un enfant ? Des restrictions peuvent s'appliquer.",
-        pixWarnTitle: "Alerte sécurité", pixWarnBody: "Continuer ? Ce transfert n'est pas fiable.",
-        pixWarnContinue: "Continuer quand même", cancel: "Annuler",
-        sent: "Pix envoyé", received: "Pix reçu", receipt: "Reçu"
-      },
-      de: {
-        slogan: "Ihre orange Digitalbank", welcomeBack: "Willkommen zurück!", loginSub: "Mit CPF und Passwort anmelden.",
-        registerHeading: "RockPay-Konto eröffnen", registerSub: "Sofort-Pix und Startguthaben.",
-        tabLogin: "Anmelden", tabRegister: "Konto erstellen", cpf: "CPF / ID", password: "Passwort",
-        passwordPh: "Passwort eingeben", createPasswordPh: "Passwort erstellen", btnLogin: "Anmelden",
-        fullName: "Vollständiger Name", birthDate: "Geburtsdatum", country: "Land", selectCountry: "Land wählen",
-        btnRegister: "Konto erstellen", startZero: "Startguthaben bei RockPay:",
-        minorInline: "Unter 18 erkannt. Einschränkungen möglich.",
-        loadingTitle: "1.000 Bankeinstellungen werden vorbereitet...", loadingDetail: "Sicherheit wird geladen...",
-        ageVerifyTitle: "Altersprüfung", ageVerifyBirthLabel: "Geburtsdatum",
-        ageVerifyLocked: "Geburtsdatum nicht änderbar", ageVerifyBtn: "Zum Dashboard",
-        adultMsg: "Alle <strong>20 Einstellungen</strong> sind freigeschaltet.",
-        minorMsg: "Unter 18 erkannt. <strong>5 von 20 Einstellungen</strong> gesperrt.",
-        hello: "Hallo,", adult: "Erwachsen", minorBadge: "Minderjährig", availableBalance: "Verfügbar",
-        pix: "Pix", history: "Verlauf", settings20: "Einst. (20)", yourKey: "Ihr Pix-Schlüssel", copy: "Kopieren",
-        recent: "Letzte Aktivitäten", seeAll: "Alle", noTransfers: "Noch keine Überweisungen.",
-        receivePix: "Pix empfangen", receivePixSub: "CPF teilen.", copyCpf: "CPF kopieren",
-        sendPix: "Pix senden", sendPixSub: "CPF oder Name suchen.", searchPh: "CPF oder Name",
-        search: "Suchen", selectedRecipient: "Empfänger", change: "Ändern",
-        amountLabel: "Betrag eingeben", continueBtn: "Weiter",
-        pixSuccess: "Pix abgeschlossen!", downloadReceipt: "Beleg laden", anotherTransfer: "Neue Überweisung",
-        historyTitle: "Verlauf", historySub: "Alle Pix-Transaktionen.",
-        holderDetails: "Kontoinhaber", nameLabel: "Name:", countryLabel: "Land:",
-        settingsTitle: "20 Bankeinstellungen", lockedByAge: "Gesperrt", active: "Aktiv",
-        navHome: "Start", navTransfer: "Senden", navHistory: "Verlauf", navSettings: "Einst.",
-        minorTitle: "Achtung!", minorBody: "Sind Sie ein Kind? Einschränkungen möglich.",
-        pixWarnTitle: "Sicherheitswarnung", pixWarnBody: "Wirklich fortfahren? Nicht vertrauenswürdig.",
-        pixWarnContinue: "Trotzdem fortfahren", cancel: "Abbrechen",
-        sent: "Pix gesendet", received: "Pix erhalten", receipt: "Beleg"
-      },
-      it: {
-        slogan: "La tua banca digitale arancione", welcomeBack: "Bentornato!", loginSub: "Accedi con CPF e password.",
-        registerHeading: "Apri il tuo conto RockPay", registerSub: "Pix istantaneo.",
-        tabLogin: "Accedi", tabRegister: "Crea conto", cpf: "CPF / ID", password: "Password",
-        passwordPh: "Inserisci password", createPasswordPh: "Crea password", btnLogin: "Accedi",
-        fullName: "Nome completo", birthDate: "Data di nascita", country: "Paese", selectCountry: "Seleziona paese",
-        btnRegister: "Crea conto", startZero: "Saldo iniziale RockPay:",
-        minorInline: "Minore di 18 anni. Alcune impostazioni saranno limitate.",
-        loadingTitle: "Preparazione di 1.000 impostazioni...", loadingDetail: "Avvio sicurezza...",
-        ageVerifyTitle: "Verifica età", ageVerifyBirthLabel: "Data registrata",
-        ageVerifyLocked: "Data non modificabile", ageVerifyBtn: "Vai alla dashboard",
-        adultMsg: "Tutte le <strong>20 impostazioni</strong> sono attive.",
-        minorMsg: "Minore di 18. <strong>5 su 20 impostazioni</strong> bloccate.",
-        hello: "Ciao,", adult: "Adulto", minorBadge: "Minore", availableBalance: "Saldo disponibile",
-        pix: "Pix", history: "Cronologia", settings20: "Impost. (20)", yourKey: "Chiave Pix", copy: "Copia",
-        recent: "Attività recenti", seeAll: "Vedi tutto", noTransfers: "Nessun trasferimento.",
-        receivePix: "Ricevi Pix", receivePixSub: "Condividi il CPF.", copyCpf: "Copia CPF",
-        sendPix: "Invia Pix", sendPixSub: "Cerca per CPF o nome.", searchPh: "CPF o nome",
-        search: "Cerca", selectedRecipient: "Destinatario", change: "Cambia",
-        amountLabel: "Quanto vuoi trasferire?", continueBtn: "Continua",
-        pixSuccess: "Pix completato!", downloadReceipt: "Scarica ricevuta", anotherTransfer: "Nuovo trasferimento",
-        historyTitle: "Cronologia", historySub: "Tutti i Pix.",
-        holderDetails: "Intestatario", nameLabel: "Nome:", countryLabel: "Paese:",
-        settingsTitle: "20 Impostazioni", lockedByAge: "Bloccato", active: "Attiva",
-        navHome: "Home", navTransfer: "Invia", navHistory: "Cronologia", navSettings: "Impost.",
-        minorTitle: "Attenzione!", minorBody: "Sei un bambino? Possibili limitazioni.",
-        pixWarnTitle: "Avviso sicurezza", pixWarnBody: "Procedere? Trasferimento non affidabile.",
-        pixWarnContinue: "Continua comunque", cancel: "Annulla",
-        sent: "Pix inviato", received: "Pix ricevuto", receipt: "Ricevuta"
-      },
-      ja: {
-        slogan: "オレンジ色のデジタルバンク", welcomeBack: "おかえりなさい！", loginSub: "CPFとパスワードでログイン。",
-        registerHeading: "RockPay口座開設", registerSub: "即時Pix対応。",
-        tabLogin: "ログイン", tabRegister: "作成", cpf: "CPF / ID", password: "パスワード",
-        passwordPh: "パスワードを入力", createPasswordPh: "パスワードを作成", btnLogin: "ログイン",
-        fullName: "氏名", birthDate: "生年月日", country: "国", selectCountry: "国を選択",
-        btnRegister: "アカウント作成", startZero: "初期残高:",
-        minorInline: "18歳未満。一部制限あり。",
-        loadingTitle: "1,000件の設定を準備中...", loadingDetail: "セキュリティ初期化中...",
-        ageVerifyTitle: "年齢確認", ageVerifyBirthLabel: "登録生年月日",
-        ageVerifyLocked: "生年月日は変更不可", ageVerifyBtn: "ダッシュボードへ",
-        adultMsg: "全<strong>20件の設定</strong>が利用可能です。",
-        minorMsg: "18歳未満。<strong>20件中5件</strong>がロックされました。",
-        hello: "こんにちは、", adult: "成人", minorBadge: "未成年", availableBalance: "利用可能残高",
-        pix: "Pix", history: "履歴", settings20: "設定 (20)", yourKey: "Pixキー", copy: "コピー",
-        recent: "最近の取引", seeAll: "すべて", noTransfers: "取引なし。",
-        receivePix: "Pix受取", receivePixSub: "CPFを共有。", copyCpf: "CPFコピー",
-        sendPix: "Pix送金", sendPixSub: "CPFまたは名前で検索。", searchPh: "CPFまたは名前",
-        search: "検索", selectedRecipient: "受取人", change: "変更",
-        amountLabel: "送金額", continueBtn: "続行",
-        pixSuccess: "Pix完了！", downloadReceipt: "領収書DL", anotherTransfer: "別の送金",
-        historyTitle: "履歴", historySub: "送受信履歴。",
-        holderDetails: "名義人", nameLabel: "氏名:", countryLabel: "国:",
-        settingsTitle: "20件の設定", lockedByAge: "ロック中", active: "有効",
-        navHome: "ホーム", navTransfer: "送金", navHistory: "履歴", navSettings: "設定",
-        minorTitle: "注意！", minorBody: "お子様ですか？制限される場合があります。",
-        pixWarnTitle: "警告", pixWarnBody: "続行しますか？信頼できない可能性があります。",
-        pixWarnContinue: "続行", cancel: "キャンセル",
-        sent: "Pix送信", received: "Pix受取", receipt: "領収書"
-      },
-      ko: {
-        slogan: "오렌지 디지털 뱅크", welcomeBack: "환영합니다!", loginSub: "CPF와 비밀번호로 로그인.",
-        registerHeading: "RockPay 계좌 개설", registerSub: "즉시 Pix 지원.",
-        tabLogin: "로그인", tabRegister: "계정 만들기", cpf: "CPF / ID", password: "비밀번호",
-        passwordPh: "비밀번호 입력", createPasswordPh: "비밀번호 생성", btnLogin: "로그인",
-        fullName: "성명", birthDate: "생년월일", country: "국가", selectCountry: "국가 선택",
-        btnRegister: "계정 만들기", startZero: "초기 잔액:",
-        minorInline: "만 18세 미만. 일부 제한됨.",
-        loadingTitle: "1,000개 설정 준비 중...", loadingDetail: "보안 초기화 중...",
-        ageVerifyTitle: "연령 확인", ageVerifyBirthLabel: "등록 생년월일",
-        ageVerifyLocked: "변경 불가", ageVerifyBtn: "대시보드로 이동",
-        adultMsg: "<strong>20개 설정</strong> 모두 활성화됨.",
-        minorMsg: "만 18세 미만. <strong>5개 설정</strong> 잠김.",
-        hello: "안녕하세요,", adult: "성인", minorBadge: "미성년", availableBalance: "사용 가능 잔액",
-        pix: "Pix", history: "내역", settings20: "설정 (20)", yourKey: "Pix 키", copy: "복사",
-        recent: "최근 활동", seeAll: "전체", noTransfers: "내역 없음.",
-        receivePix: "Pix 받기", receivePixSub: "CPF 공유.", copyCpf: "CPF 복사",
-        sendPix: "Pix 보내기", sendPixSub: "CPF 또는 이름 검색.", searchPh: "CPF 또는 이름",
-        search: "검색", selectedRecipient: "수취인", change: "변경",
-        amountLabel: "이체 금액", continueBtn: "계속",
-        pixSuccess: "Pix 완료!", downloadReceipt: "영수증 저장", anotherTransfer: "다른 이체",
-        historyTitle: "이체 내역", historySub: "송수신 내역.",
-        holderDetails: "예금주", nameLabel: "이름:", countryLabel: "국가:",
-        settingsTitle: "20개 설정", lockedByAge: "잠김", active: "활성",
-        navHome: "홈", navTransfer: "이체", navHistory: "내역", navSettings: "설정",
-        minorTitle: "주의!", minorBody: "어린이입니까? 제한될 수 있습니다.",
-        pixWarnTitle: "보안 경고", pixWarnBody: "계속하시겠습니까? 신뢰할 수 없습니다.",
-        pixWarnContinue: "계속", cancel: "취소",
-        sent: "Pix 보냄", received: "Pix 받음", receipt: "영수증"
-      },
-      zh: {
-        slogan: "您的橙色数字银行", welcomeBack: "欢迎回来！", loginSub: "使用 CPF 和密码登录。",
-        registerHeading: "开设 RockPay 账户", registerSub: "即时 Pix。",
-        tabLogin: "登录", tabRegister: "创建账户", cpf: "CPF / ID", password: "密码",
-        passwordPh: "输入密码", createPasswordPh: "创建密码", btnLogin: "登录",
-        fullName: "全名", birthDate: "出生日期", country: "国家", selectCountry: "选择国家",
-        btnRegister: "创建账户", startZero: "初始余额：",
-        minorInline: "未满18岁，部分功能受限。",
-        loadingTitle: "正在准备 1,000 项设置...", loadingDetail: "初始化安全模块...",
-        ageVerifyTitle: "年龄验证", ageVerifyBirthLabel: "已注册生日",
-        ageVerifyLocked: "无法修改出生日期", ageVerifyBtn: "前往面板",
-        adultMsg: "全部 <strong>20 项设置</strong>已解锁。",
-        minorMsg: "未满18岁。<strong>5 项设置</strong>已锁定。",
-        hello: "你好，", adult: "成人", minorBadge: "未成年", availableBalance: "可用余额",
-        pix: "Pix", history: "记录", settings20: "设置 (20)", yourKey: "Pix 密钥", copy: "复制",
-        recent: "最近动态", seeAll: "全部", noTransfers: "暂无记录。",
-        receivePix: "接收 Pix", receivePixSub: "分享 CPF。", copyCpf: "复制 CPF",
-        sendPix: "发送 Pix", sendPixSub: "输入 CPF 或姓名。", searchPh: "输入 CPF 或姓名",
-        search: "搜索", selectedRecipient: "收款人", change: "更换",
-        amountLabel: "转账金额", continueBtn: "继续",
-        pixSuccess: "Pix 成功！", downloadReceipt: "下载凭证", anotherTransfer: "再次转账",
-        historyTitle: "转账记录", historySub: "所有 Pix 记录。",
-        holderDetails: "持有人", nameLabel: "姓名：", countryLabel: "国家：",
-        settingsTitle: "20 项设置", lockedByAge: "已锁定", active: "启用",
-        navHome: "首页", navTransfer: "转账", navHistory: "记录", navSettings: "设置",
-        minorTitle: "注意！", minorBody: "您是儿童吗？部分设置将被限制。",
-        pixWarnTitle: "安全警告", pixWarnBody: "确定继续吗？转账不可靠。",
-        pixWarnContinue: "继续", cancel: "取消",
-        sent: "已发送 Pix", received: "已接收 Pix", receipt: "凭证"
-      },
-      ar: {
-        slogan: "بنكك الرقمي البرتقالي", welcomeBack: "مرحبًا بعودتك!", loginSub: "سجل الدخول بـ CPF وكلمة المرور.",
-        registerHeading: "افتح حساب RockPay", registerSub: "Pix فوري.",
-        tabLogin: "دخول", tabRegister: "إنشاء حساب", cpf: "CPF / ID", password: "كلمة المرور",
-        passwordPh: "أدخل كلمة المرور", createPasswordPh: "أنشئ كلمة مرور", btnLogin: "دخول",
-        fullName: "الاسم الكامل", birthDate: "تاريخ الميلاد", country: "الدولة", selectCountry: "اختر الدولة",
-        btnRegister: "إنشاء حساب", startZero: "الرصيد الابتدائي:",
-        minorInline: "أقل من 18 عامًا. سيتم تقييد بعض الإعدادات.",
-        loadingTitle: "تحضير 1,000 إعداد...", loadingDetail: "تهيئة الأمان...",
-        ageVerifyTitle: "التحقق من العمر", ageVerifyBirthLabel: "تاريخ الميلاد",
-        ageVerifyLocked: "لا يمكن تغيير التاريخ", ageVerifyBtn: "الذهاب للوحة",
-        adultMsg: "جميع <strong>20 إعدادًا</strong> متاحة.",
-        minorMsg: "أقل من 18. <strong>5 إعدادات</strong> مقفلة.",
-        hello: "مرحبًا،", adult: "بالغ", minorBadge: "قاصر", availableBalance: "الرصيد المتاح",
-        pix: "Pix", history: "السجل", settings20: "الإعدادات (20)", yourKey: "مفتاح Pix", copy: "نسخ",
-        recent: "النشاط الأخير", seeAll: "الكل", noTransfers: "لا توجد تحويلات.",
-        receivePix: "استلام Pix", receivePixSub: "شارك CPF.", copyCpf: "نسخ CPF",
-        sendPix: "إرسال Pix", sendPixSub: "ابحث بـ CPF أو الاسم.", searchPh: "CPF أو الاسم",
-        search: "بحث", selectedRecipient: "المستلم", change: "تغيير",
-        amountLabel: "المبلغ", continueBtn: "متابعة",
-        pixSuccess: "تم Pix!", downloadReceipt: "تحميل الإيصال", anotherTransfer: "تحويل آخر",
-        historyTitle: "السجل", historySub: "جميع تحويلات Pix.",
-        holderDetails: "صاحب الحساب", nameLabel: "الاسم:", countryLabel: "الدولة:",
-        settingsTitle: "20 إعدادًا", lockedByAge: "مقفل", active: "نشط",
-        navHome: "الرئيسية", navTransfer: "تحويل", navHistory: "السجل", navSettings: "الإعدادات",
-        minorTitle: "تنبيه!", minorBody: "هل أنت طفل؟ قد يتم تقييد الإعدادات.",
-        pixWarnTitle: "تحذير أمني", pixWarnBody: "هل تريد المتابعة؟ غير موثوق.",
-        pixWarnContinue: "متابعة", cancel: "إلغاء",
-        sent: "Pix مرسل", received: "Pix مستلم", receipt: "إيصال"
-      },
-      ru: {
-        slogan: "Ваш оранжевый банк", welcomeBack: "С возвращением!", loginSub: "Войдите с CPF и паролем.",
-        registerHeading: "Открыть счёт RockPay", registerSub: "Мгновенный Pix.",
-        tabLogin: "Войти", tabRegister: "Создать", cpf: "CPF / ID", password: "Пароль",
-        passwordPh: "Введите пароль", createPasswordPh: "Создайте пароль", btnLogin: "Войти",
-        fullName: "Полное имя", birthDate: "Дата рождения", country: "Страна", selectCountry: "Выберите страну",
-        btnRegister: "Создать аккаунт", startZero: "Начальный баланс:",
-        minorInline: "Младше 18 лет. Ограничения возможны.",
-        loadingTitle: "Подготовка 1 000 настроек...", loadingDetail: "Запуск безопасности...",
-        ageVerifyTitle: "Проверка возраста", ageVerifyBirthLabel: "Дата рождения",
-        ageVerifyLocked: "Изменить нельзя", ageVerifyBtn: "В панель",
-        adultMsg: "Все <strong>20 настроек</strong> открыты.",
-        minorMsg: "Младше 18. <strong>5 настроек</strong> заблокированы.",
-        hello: "Привет,", adult: "Взрослый", minorBadge: "Несовершеннолетний", availableBalance: "Баланс",
-        pix: "Pix", history: "История", settings20: "Настр. (20)", yourKey: "Ключ Pix", copy: "Копировать",
-        recent: "Недавние", seeAll: "Все", noTransfers: "Нет переводов.",
-        receivePix: "Получить Pix", receivePixSub: "Поделитесь CPF.", copyCpf: "Копировать CPF",
-        sendPix: "Отправить Pix", sendPixSub: "CPF или имя.", searchPh: "CPF или имя",
-        search: "Найти", selectedRecipient: "Получатель", change: "Изменить",
-        amountLabel: "Сумма", continueBtn: "Продолжить",
-        pixSuccess: "Pix выполнен!", downloadReceipt: "Скачать чек", anotherTransfer: "Ещё перевод",
-        historyTitle: "История", historySub: "Все Pix.",
-        holderDetails: "Владелец", nameLabel: "Имя:", countryLabel: "Страна:",
-        settingsTitle: "20 настроек", lockedByAge: "Заблокировано", active: "Активно",
-        navHome: "Главная", navTransfer: "Перевод", navHistory: "История", navSettings: "Настр.",
-        minorTitle: "Внимание!", minorBody: "Вы ребёнок? Возможны ограничения.",
-        pixWarnTitle: "Предупреждение", pixWarnBody: "Продолжить? Ненадёжно.",
-        pixWarnContinue: "Продолжить", cancel: "Отмена",
-        sent: "Pix отправлен", received: "Pix получен", receipt: "Чек"
+        subtitle: "Banca Naranja Instantánea",
+        logout: "Cerrar sesión",
+        authTitle: "Bienvenido a RockPay",
+        authDesc: "Empieza con saldo 0. Transferencias rápidas y seguridad.",
+        signIn: "Iniciar sesión",
+        createAccount: "Crear cuenta",
+        cpfLabel: "CPF / Clave Pix",
+        regCpfLabel: "CPF",
+        passwordLabel: "Contraseña",
+        nameLabel: "Nombre completo",
+        birthLabel: "Fecha de nacimiento",
+        countryLabel: "País (cambia idioma y moneda)",
+        minorWarningTitle: "¿Eres un niño?",
+        minorWarningDesc: "Si es así, podemos restringir ajustes. Pulsa OK para continuar.",
+        minorInline: "Aviso: Menor de 18 detectado. Se pueden restringir ajustes.",
+        loadingTitle: "Preparando los 1.000 ajustes...",
+        loadingSub: "Configurando reglas de seguridad y límites.",
+        camTitle: "Verificación de Edad con Cámara Frontal",
+        camRequesting: "Solicitando cámara frontal...",
+        camScanning: "Encuadra tu rostro y verifica.",
+        camFacePrompt: "Pon tu rostro aquí",
+        camUpload: "Subir / Simular foto",
+        camVerifyBtn: "Verificar edad ahora",
+        camFallback: "Cámara no disponible. Usa la opción de abajo.",
+        ageSummaryTitle: "Verificación de edad",
+        adultSummary: "Verificado 18+. Los 20 ajustes están activos.",
+        minorSummary: "Menor de 18 detectado. 5 de 20 ajustes bloqueados.",
+        lockedStatus: "BLOQUEADA (Menor)",
+        unlockedStatus: "ACTIVA (18+)",
+        scanAgain: "Escanear de nuevo",
+        continueDash: "Ir a RockPay",
+        unverifiedBanner: "Verificación de edad pendiente con cámara frontal.",
+        verifyWithCam: "Verificar con cámara",
+        accountHolder: "Titular",
+        availableBalance: "Saldo disponible",
+        copyCpf: "Copiar CPF / Pix",
+        testDeposit: "+ Depósito prueba (100)",
+        tabTransfer: "Enviar Pix / Transferir",
+        tabHistory: "Historial",
+        tabSettings: "Ajustes (20)",
+        findBtn: "Buscar",
+        transferSub: "Busca por CPF o Nombre.",
+        amountLabel: "Monto a transferir",
+        continueBtn: "Continuar",
+        secTitle: "¿Seguro que quieres enviar?",
+        secDesc: "Este usuario o transferencia puede no ser confiable.",
+        secReasonOffline: "Sin conexión en los últimos 3 días.",
+        secReasonPix: "Sin transferencias Pix en los últimos 3 días.",
+        cancelBtn: "Cancelar",
+        receiptTitle: "Comprobante Pix",
+        downloadReceipt: "Descargar comprobante (PNG)",
+        settingsSub: "Menores de 18 tienen 5 ajustes bloqueados.",
+        trusted: "Confiable (3d)",
+        untrusted: "Alerta (3d)"
       }
     };
 
-    const BANK_SETTINGS = [
-      { id: 1, title: "Instant Pix", desc: "24/7 transfers", restrictedForMinor: false },
-      { id: 2, title: "Biometric Auth", desc: "Fingerprint & FaceID", restrictedForMinor: false },
-      { id: 3, title: "Push Alerts", desc: "Real-time notifications", restrictedForMinor: false },
-      { id: 4, title: "Receipt PDF/PNG", desc: "Downloadable proof", restrictedForMinor: false },
-      { id: 5, title: "Card Freeze", desc: "Lock card instantly", restrictedForMinor: false },
-      { id: 6, title: "3-Day Trust Guard", desc: "Activity fraud check", restrictedForMinor: false },
-      { id: 7, title: "QR Pix Scan", desc: "Pay via QR code", restrictedForMinor: false },
-      { id: 8, title: "Contactless Pay", desc: "Tap to pay", restrictedForMinor: false },
-      { id: 9, title: "Spending Insights", desc: "Monthly summary", restrictedForMinor: false },
-      { id: 10, title: "Trusted Contacts", desc: "Saved Pix keys", restrictedForMinor: false },
-      { id: 11, title: "Dark/Orange Theme", desc: "Visual preference", restrictedForMinor: false },
-      { id: 12, title: "Session Timeout", desc: "Auto lock", restrictedForMinor: false },
-      { id: 13, title: "Device Manager", desc: "Active devices", restrictedForMinor: false },
-      { id: 14, title: "Statement Export", desc: "CSV records", restrictedForMinor: false },
-      { id: 15, title: "Pix Key Alias", desc: "CPF lookup", restrictedForMinor: false },
-      { id: 16, title: "Credit Line Request", desc: "Pre-approved credit", restrictedForMinor: true },
-      { id: 17, title: "Overdraft Protection", desc: "Automatic overdraft", restrictedForMinor: true },
-      { id: 18, title: "Crypto & Investments", desc: "Trading desk", restrictedForMinor: true },
-      { id: 19, title: "International Wire", desc: "SWIFT transfers", restrictedForMinor: true },
-      { id: 20, title: "High-Limit Pix (>1000)", desc: "Unlimited Pix cap", restrictedForMinor: true }
+    const TWENTY_SETTINGS = [
+      { id: 1, name: "Instant Pix Limits", minorLocked: false },
+      { id: 2, name: "Biometric Login", minorLocked: false },
+      { id: 3, name: "Push Notifications", minorLocked: false },
+      { id: 4, name: "Dark Mode Preview", minorLocked: false },
+      { id: 5, name: "Statement Export", minorLocked: false },
+      { id: 6, name: "Contactless Tap", minorLocked: false },
+      { id: 7, name: "Auto-Save Rules", minorLocked: false },
+      { id: 8, name: "Receipt Watermark", minorLocked: false },
+      { id: 9, name: "Trusted Contacts", minorLocked: false },
+      { id: 10, name: "Language Sync", minorLocked: false },
+      { id: 11, name: "Currency Format", minorLocked: false },
+      { id: 12, name: "Session Timeout", minorLocked: false },
+      { id: 13, name: "SMS Alerts", minorLocked: false },
+      { id: 14, name: "QR Payment Mode", minorLocked: false },
+      { id: 15, name: "Account Alias", minorLocked: false },
+      { id: 16, name: "International Wire", minorLocked: true },
+      { id: 17, name: "Margin & Credit Line", minorLocked: true },
+      { id: 18, name: "Crypto Vault Access", minorLocked: true },
+      { id: 19, name: "Overdraft Auto-Loan", minorLocked: true },
+      { id: 20, name: "Merchant API Keys", minorLocked: true }
     ];
 
-    // App state
+    const LOCAL_USERS_KEY = "rockpay_users_v1";
+    const LOCAL_TX_KEY = "rockpay_tx_v1";
+
+    let currentLang = "en";
+    let currentCurrency = { code: "USD", symbol: "$" };
     let currentUser = null;
-    let activeLang = "en";
-    let activeCurrency = { code: "USD", symbol: "$" };
-    let activeCountryCode = "US";
-    let minorAcknowledged = false;
+    let pendingRegisterPayload = null;
     let selectedRecipient = null;
-    let pendingPixAmount = 0;
-    let lastCompletedTx = null;
-    let allUsersCache = {};
-    let latestTransactionsMap = {};
-    let dbPollTimer = null;
+    let pendingAmount = 0;
+    let lastReceiptTx = null;
+    let cameraStream = null;
+    let cameraFromOnboarding = false;
 
     function t(key) {
-      return (I18N[activeLang] && I18N[activeLang][key]) || I18N.en[key] || key;
+      const dict = I18N[currentLang] || I18N.en;
+      return dict[key] || I18N.en[key] || key;
     }
 
-    function cleanCpf(v) { return (v || "").replace(/\D/g, "").slice(0, 11); }
-    function formatCpf(cpf) {
-      const c = cleanCpf(cpf);
-      return c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") || c;
+    function normalizeCpf(val) {
+      return String(val || "").replace(/\D/g, "");
     }
-    function maskCpfInput(input) {
-      let v = cleanCpf(input.value);
-      if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/, "$1.$2.$3-$4");
-      else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{0,3})/, "$1.$2.$3");
-      else if (v.length > 3) v = v.replace(/(\d{3})(\d{0,3})/, "$1.$2");
-      input.value = v;
+
+    function formatCurrency(val) {
+      const num = Number(val || 0);
+      return `${currentCurrency.symbol}${num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
-    function formatMoney(val) {
-      const num = Number(val) || 0;
-      const sym = (currentUser && currentUser.currencySymbol) || activeCurrency.symbol || "$";
-      const code = (currentUser && currentUser.currencyCode) || activeCurrency.code || "USD";
-      const locale = activeLang === "pt" ? "pt-BR" : activeLang === "de" ? "de-DE" : activeLang === "fr" ? "fr-FR" : "en-US";
-      const decimals = (code === "JPY" || code === "KRW" || code === "VND") ? 0 : 2;
-      return `${sym} ${num.toLocaleString(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
-    }
-    function formatDate(iso) {
-      if (!iso) return "--/--/----";
-      const [y, m, d] = iso.split("-");
-      return `${d}/${m}/${y}`;
-    }
-    function calculateAge(iso) {
-      const b = new Date(iso + "T00:00:00");
+
+    function calculateAge(birthStr) {
+      if (!birthStr) return 99;
+      const [y, m, d] = birthStr.split("-").map(Number);
+      if (!y || !m || !d) return 99;
       const now = new Date();
-      let age = now.getFullYear() - b.getFullYear();
-      const md = now.getMonth() - b.getMonth();
-      if (md < 0 || (md === 0 && now.getDate() < b.getDate())) age--;
+      let age = now.getFullYear() - y;
+      const monthDiff = now.getMonth() + 1 - m;
+      if (monthDiff < 0 || (monthDiff === 0 && now.getDate() < d)) age--;
       return age;
     }
-    function showToast(msg, isError = false) {
+
+    function birthDateFromAge(age) {
+      const now = new Date();
+      const y = now.getFullYear() - age;
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[60] max-w-xs w-[90%] text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-xl text-center transition ${isError ? "bg-red-600" : "bg-gray-900"}`;
       el.classList.remove("hidden");
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add("hidden"), 3000);
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     }
+
     function showScreen(id) {
-      ["screen-auth", "screen-loading", "screen-age-verify", "screen-main"].forEach(s => {
-        const el = document.getElementById(s);
-        el.classList.toggle("hidden", s !== id);
-        if (s === "screen-loading" || s === "screen-age-verify") {
-          el.classList.toggle("flex", s === id);
-        }
+      ["screen-auth", "screen-loading", "screen-age-summary", "screen-dashboard"].forEach(s => {
+        document.getElementById(s).classList.toggle("hidden", s !== id);
       });
     }
 
-    function populateCountries(selectedCode = "") {
-      const sel = document.getElementById("reg-country");
-      sel.innerHTML = `<option value="">${t("selectCountry")}</option>` + WORLD_COUNTRIES
-        .map(c => `<option value="${c.code}">${c.name} (${c.currency} ${c.symbol})</option>`)
-        .join("");
-      if (selectedCode) sel.value = selectedCode;
+    function applyLocaleForCountryCode(countryCode) {
+      const found = WORLD_COUNTRIES.find(c => c.code === countryCode) || WORLD_COUNTRIES[0];
+      currentLang = I18N[found.lang] ? found.lang : "en";
+      currentCurrency = { code: found.currency, symbol: found.symbol };
+      document.documentElement.lang = currentLang;
+      translateUI();
     }
 
-    function applyLocale(lang, countryCode, currencyCode, currencySymbol) {
-      activeLang = I18N[lang] ? lang : "en";
-      activeCountryCode = countryCode || "US";
-      activeCurrency = { code: currencyCode || "USD", symbol: currencySymbol || "$" };
+    function resetToEnglishDefault() {
+      currentLang = "en";
+      currentCurrency = { code: "USD", symbol: "$" };
+      document.documentElement.lang = "en";
+      translateUI();
+    }
 
-      document.documentElement.lang = activeLang;
-      document.documentElement.dir = activeLang === "ar" ? "rtl" : "ltr";
-
-      const curVal = document.getElementById("reg-country").value || countryCode;
-      populateCountries(curVal);
-
-      document.getElementById("auth-lang-pill").textContent = `${activeLang.toUpperCase()} · ${activeCurrency.code}`;
-      document.getElementById("auth-slogan").textContent = t("slogan");
-      document.getElementById("tab-login-btn").textContent = t("tabLogin");
-      document.getElementById("tab-register-btn").textContent = t("tabRegister");
-      document.getElementById("lbl-login-cpf").textContent = t("cpf");
-      document.getElementById("lbl-login-pass").textContent = t("password");
-      document.getElementById("login-password").placeholder = t("passwordPh");
-      document.getElementById("btn-login-submit").textContent = t("btnLogin");
-
-      document.getElementById("lbl-reg-name").textContent = t("fullName");
-      document.getElementById("lbl-reg-cpf").textContent = t("cpf");
-      document.getElementById("lbl-reg-birth").textContent = t("birthDate");
-      document.getElementById("lbl-reg-pass").textContent = t("password");
-      document.getElementById("reg-password").placeholder = t("createPasswordPh");
-      document.getElementById("lbl-reg-country").textContent = t("country");
-      document.getElementById("btn-register-submit").textContent = t("btnRegister");
-      document.getElementById("minor-inline-hint").textContent = `⚠️ ${t("minorInline")}`;
-      document.getElementById("auth-zero-note").innerHTML = `${t("startZero")} <strong class="text-rock-600">${formatMoney(0)}</strong>.`;
-
-      const isLogin = !document.getElementById("form-login").classList.contains("hidden");
-      document.getElementById("auth-heading").textContent = isLogin ? t("welcomeBack") : t("registerHeading");
-      document.getElementById("auth-subheading").textContent = isLogin ? t("loginSub") : t("registerSub");
-
+    function translateUI() {
+      document.getElementById("header-subtitle").textContent = t("subtitle");
+      document.getElementById("btn-logout").textContent = t("logout");
+      document.getElementById("auth-title").textContent = t("authTitle");
+      document.getElementById("auth-desc").textContent = t("authDesc");
+      document.getElementById("tab-login").textContent = t("signIn");
+      document.getElementById("tab-register").textContent = t("createAccount");
+      document.getElementById("login-cpf-label").textContent = t("cpfLabel");
+      document.getElementById("login-pass-label").textContent = t("passwordLabel");
+      document.getElementById("btn-login-submit").textContent = t("signIn");
+      document.getElementById("reg-name-label").textContent = t("nameLabel");
+      document.getElementById("reg-cpf-label").textContent = t("regCpfLabel");
+      document.getElementById("reg-birth-label").textContent = t("birthLabel");
+      document.getElementById("reg-country-label").textContent = t("countryLabel");
+      document.getElementById("reg-pass-label").textContent = t("passwordLabel");
+      document.getElementById("btn-register-submit").textContent = t("createAccount");
+      document.getElementById("minor-modal-title").textContent = t("minorWarningTitle");
+      document.getElementById("minor-modal-desc").textContent = t("minorWarningDesc");
       document.getElementById("loading-title").textContent = t("loadingTitle");
-      document.getElementById("age-verify-title").textContent = t("ageVerifyTitle");
-      document.getElementById("age-verify-birth-label").textContent = t("ageVerifyBirthLabel");
-      document.getElementById("age-verify-btn").textContent = t("ageVerifyBtn");
-
-      document.getElementById("header-hello").textContent = t("hello");
-      document.getElementById("header-balance-label").textContent = t("availableBalance");
-      document.getElementById("quick-pix-label").textContent = t("pix");
-      document.getElementById("quick-history-label").textContent = t("history");
-      document.getElementById("quick-settings-label").textContent = t("settings20");
-      document.getElementById("home-key-title").textContent = t("yourKey");
-      document.getElementById("home-copy-btn").textContent = t("copy");
-      document.getElementById("home-recent-title").textContent = t("recent");
-      document.getElementById("home-see-all").textContent = t("seeAll");
-
-      document.getElementById("pix-receive-title").textContent = t("receivePix");
-      document.getElementById("pix-receive-sub").textContent = t("receivePixSub");
+      document.getElementById("loading-sub").textContent = t("loadingSub");
+      document.getElementById("cam-modal-title").textContent = t("camTitle");
+      document.getElementById("cam-face-prompt").textContent = t("camFacePrompt");
+      document.getElementById("cam-upload-label").textContent = t("camUpload");
+      document.getElementById("cam-verify-btn").textContent = t("camVerifyBtn");
+      document.getElementById("age-summary-title").textContent = t("ageSummaryTitle");
+      document.getElementById("btn-reverify-camera").textContent = t("scanAgain");
+      document.getElementById("btn-continue-dashboard").textContent = t("continueDash");
+      document.getElementById("banner-unverified-text").textContent = t("unverifiedBanner");
+      document.getElementById("banner-verify-btn").textContent = t("verifyWithCam");
+      document.getElementById("lbl-account-holder").textContent = t("accountHolder");
+      document.getElementById("lbl-current-balance").textContent = t("availableBalance");
       document.getElementById("btn-copy-cpf").textContent = t("copyCpf");
-      document.getElementById("pix-send-title").textContent = t("sendPix");
-      document.getElementById("pix-send-sub").textContent = t("sendPixSub");
-      document.getElementById("pix-search-input").placeholder = t("searchPh");
-      document.getElementById("btn-pix-search").textContent = t("search");
-      document.getElementById("pix-selected-label").textContent = t("selectedRecipient");
-      document.getElementById("btn-pix-change").textContent = t("change");
-      document.getElementById("pix-amount-label").textContent = t("amountLabel");
-      document.getElementById("pix-currency-prefix").textContent = activeCurrency.symbol;
-      document.getElementById("btn-pix-continue").textContent = t("continueBtn");
-      document.getElementById("pix-success-title").textContent = t("pixSuccess");
+      document.getElementById("btn-demo-deposit").textContent = t("testDeposit");
+      document.getElementById("nav-transfer").textContent = t("tabTransfer");
+      document.getElementById("nav-history").textContent = t("tabHistory");
+      document.getElementById("nav-settings").textContent = t("tabSettings");
+      document.getElementById("transfer-title").textContent = t("tabTransfer");
+      document.getElementById("transfer-sub").textContent = t("transferSub");
+      document.getElementById("btn-find-recipient").textContent = t("findBtn");
+      document.getElementById("lbl-transfer-amount").textContent = t("amountLabel");
+      document.getElementById("btn-transfer-continue").textContent = t("continueBtn");
+      document.getElementById("sec-modal-title").textContent = t("secTitle");
+      document.getElementById("sec-modal-desc").textContent = t("secDesc");
+      document.getElementById("sec-btn-cancel").textContent = t("cancelBtn");
+      document.getElementById("sec-btn-continue").textContent = t("continueBtn");
+      document.getElementById("receipt-title").textContent = t("receiptTitle");
       document.getElementById("btn-download-receipt").textContent = t("downloadReceipt");
-      document.getElementById("btn-another-tx").textContent = t("anotherTransfer");
-
-      document.getElementById("history-title").textContent = t("historyTitle");
-      document.getElementById("history-sub").textContent = t("historySub");
-
-      document.getElementById("cfg-holder-title").textContent = t("holderDetails");
-      document.getElementById("cfg-name-label").textContent = t("nameLabel");
-      document.getElementById("cfg-country-label").textContent = t("countryLabel");
-      document.getElementById("cfg-birth-label").textContent = t("birthDate");
-      document.getElementById("cfg-20-title").textContent = t("settingsTitle");
-
-      const navLabels = [t("navHome"), t("navTransfer"), t("navHistory"), t("navSettings")];
-      ["nav-home", "nav-pix", "nav-history", "nav-settings"].forEach((id, i) => {
-        const span = document.querySelector(`#${id} span`);
-        if (span) span.textContent = navLabels[i];
-      });
-
-      document.getElementById("minor-modal-title").textContent = t("minorTitle");
-      document.getElementById("minor-modal-body").textContent = t("minorBody");
-      document.getElementById("pix-warn-title").textContent = t("pixWarnTitle");
-      document.getElementById("pix-warn-body").textContent = t("pixWarnBody");
-      document.getElementById("btn-pix-warn-continue").textContent = t("pixWarnContinue");
-      document.getElementById("btn-pix-warn-cancel").textContent = t("cancel");
+      document.getElementById("settings-sub").textContent = t("settingsSub");
 
       if (currentUser) {
-        updateHeaderUI();
-        renderSettingsList();
-        renderTransactions(latestTransactionsMap);
+        renderDashboard();
       }
     }
 
-    function onCountrySelectChange() {
-      const code = document.getElementById("reg-country").value;
-      const found = WORLD_COUNTRIES.find(c => c.code === code);
-      if (found) {
-        applyLocale(found.lang, found.code, found.currency, found.symbol);
-      }
+    // Storage helpers (RTDB + localStorage fallback)
+    function readLocalUsers() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || "{}"); } catch { return {}; }
+    }
+    function writeLocalUsers(map) {
+      try { localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(map)); } catch {}
+    }
+    function readLocalTx() {
+      try { return JSON.parse(localStorage.getItem(LOCAL_TX_KEY) || "[]"); } catch { return []; }
+    }
+    function writeLocalTx(list) {
+      try { localStorage.setItem(LOCAL_TX_KEY, JSON.stringify(list)); } catch {}
     }
 
-    // Local fallback storage helpers
-    function readLocalStore(key) {
-      try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch (_) { return {}; }
-    }
-    function writeLocalStore(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-    }
+    async function saveUser(user) {
+      const cpf = normalizeCpf(user.cpf);
+      user.cpf = cpf;
+      const local = readLocalUsers();
+      local[cpf] = user;
+      writeLocalUsers(local);
 
-    async function getUserRecord(cpf) {
-      if (db) {
+      if (rtdbConnected && rtdb) {
         try {
-          const snap = await Promise.race([
-            db.ref(`users/${cpf}`).once("value"),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
-          ]);
-          if (snap.exists()) return snap.val();
-        } catch (e) {
-          console.warn("RTDB read fallback:", e.message);
+          await set(ref(rtdb, `users/${cpf}`), user);
+        } catch (err) {
+          console.warn("RTDB write user fallback:", err);
         }
       }
-      const localUsers = readLocalStore("rockpay_users");
-      return localUsers[cpf] || null;
     }
 
-    async function saveUserRecord(cpf, userObj) {
-      const localUsers = readLocalStore("rockpay_users");
-      localUsers[cpf] = userObj;
-      writeLocalStore("rockpay_users", localUsers);
-
-      if (db) {
+    async function getUserByCpf(rawCpf) {
+      const cpf = normalizeCpf(rawCpf);
+      if (!cpf) return null;
+      if (rtdbConnected && rtdb) {
         try {
-          await Promise.race([
-            db.ref(`users/${cpf}`).set(userObj),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
-          ]);
-        } catch (e) {
-          console.warn("RTDB write fallback active:", e.message);
+          const snap = await get(ref(rtdb, `users/${cpf}`));
+          if (snap.exists()) {
+            const u = snap.val();
+            const local = readLocalUsers();
+            local[cpf] = u;
+            writeLocalUsers(local);
+            return u;
+          }
+        } catch (err) {
+          console.warn("RTDB read user fallback:", err);
         }
       }
+      const local = readLocalUsers();
+      return local[cpf] || null;
     }
 
     async function getAllUsers() {
-      const localUsers = readLocalStore("rockpay_users");
-      let merged = { ...localUsers };
-      if (db) {
+      const local = readLocalUsers();
+      if (rtdbConnected && rtdb) {
         try {
-          const snap = await Promise.race([
-            db.ref("users").once("value"),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
-          ]);
-          if (snap.exists()) merged = { ...merged, ...snap.val() };
-        } catch (_) {}
+          const snap = await get(ref(rtdb, "users"));
+          if (snap.exists()) {
+            const remote = snap.val() || {};
+            const merged = { ...local, ...remote };
+            writeLocalUsers(merged);
+            return merged;
+          }
+        } catch (err) {
+          console.warn("RTDB getAllUsers fallback:", err);
+        }
       }
-      allUsersCache = merged;
-      return merged;
+      return local;
+    }
+
+    async function saveTransaction(tx) {
+      const local = readLocalTx();
+      local.unshift(tx);
+      writeLocalTx(local);
+
+      if (rtdbConnected && rtdb) {
+        try {
+          await push(ref(rtdb, "transactions"), tx);
+        } catch (err) {
+          console.warn("RTDB write tx fallback:", err);
+        }
+      }
     }
 
     async function getAllTransactions() {
-      const localTx = readLocalStore("rockpay_transactions");
-      let merged = { ...localTx };
-      if (db) {
+      const local = readLocalTx();
+      if (rtdbConnected && rtdb) {
         try {
-          const snap = await Promise.race([
-            db.ref("transactions").once("value"),
-            new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 3500))
-          ]);
-          if (snap.exists()) merged = { ...merged, ...snap.val() };
-        } catch (_) {}
+          const snap = await get(ref(rtdb, "transactions"));
+          if (snap.exists()) {
+            const remoteObj = snap.val() || {};
+            const remoteList = Object.values(remoteObj);
+            const byId = new Map();
+            [...remoteList, ...local].forEach(item => {
+              if (item && item.id) byId.set(item.id, item);
+            });
+            return Array.from(byId.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+          }
+        } catch (err) {
+          console.warn("RTDB read tx fallback:", err);
+        }
       }
-      latestTransactionsMap = merged;
-      return merged;
+      return local.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
     }
 
-    // Auth actions
-    function switchAuthTab(tab) {
+    // Populate Countries dropdown
+    function initCountries() {
+      const sel = document.getElementById("reg-country");
+      sel.innerHTML = WORLD_COUNTRIES
+        .map(c => `<option value="${c.code}">${c.name} (${c.currency})</option>`)
+        .join("");
+      sel.value = "US";
+    }
+
+    window.previewCountryLocale = function () {
+      const code = document.getElementById("reg-country").value;
+      applyLocaleForCountryCode(code);
+    };
+
+    window.switchAuthTab = function (tab) {
       const isLogin = tab === "login";
       document.getElementById("form-login").classList.toggle("hidden", !isLogin);
       document.getElementById("form-register").classList.toggle("hidden", isLogin);
-      document.getElementById("tab-login-btn").className = isLogin
-        ? "py-2.5 text-sm font-semibold rounded-xl transition-all bg-white text-rock-600 shadow-sm"
-        : "py-2.5 text-sm font-semibold rounded-xl transition-all text-gray-500 hover:text-rock-600";
-      document.getElementById("tab-register-btn").className = !isLogin
-        ? "py-2.5 text-sm font-semibold rounded-xl transition-all bg-white text-rock-600 shadow-sm"
-        : "py-2.5 text-sm font-semibold rounded-xl transition-all text-gray-500 hover:text-rock-600";
-      document.getElementById("auth-heading").textContent = isLogin ? t("welcomeBack") : t("registerHeading");
-      document.getElementById("auth-subheading").textContent = isLogin ? t("loginSub") : t("registerSub");
-    }
+      document.getElementById("tab-login").className = isLogin
+        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow transition"
+        : "py-2 rounded-xl text-xs font-extrabold text-white/90 hover:text-white transition";
+      document.getElementById("tab-register").className = !isLogin
+        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow transition"
+        : "py-2 rounded-xl text-xs font-extrabold text-white/90 hover:text-white transition";
+      document.getElementById("auth-feedback").classList.add("hidden");
+    };
 
-    function checkMinorOnBirthChange() {
-      const val = document.getElementById("reg-birth").value;
-      const hint = document.getElementById("minor-inline-hint");
-      const btn = document.getElementById("btn-register-submit");
-      if (!val) {
-        hint.classList.add("hidden");
-        minorAcknowledged = false;
-        btn.disabled = false;
-        return;
-      }
-      const age = calculateAge(val);
-      if (age < 18) {
-        hint.classList.remove("hidden");
-        minorAcknowledged = false;
-        btn.disabled = true;
-        document.getElementById("modal-minor").classList.remove("hidden");
+    window.checkMinorWarningOnInput = function () {
+      const birth = document.getElementById("reg-birth").value;
+      const box = document.getElementById("minor-inline-alert");
+      if (!birth) { box.classList.add("hidden"); return; }
+      if (calculateAge(birth) < 18) {
+        box.textContent = t("minorInline");
+        box.classList.remove("hidden");
       } else {
-        hint.classList.add("hidden");
-        minorAcknowledged = true;
-        btn.disabled = false;
+        box.classList.add("hidden");
       }
-    }
+    };
 
-    function acknowledgeMinorModal() {
-      minorAcknowledged = true;
-      document.getElementById("modal-minor").classList.add("hidden");
-      document.getElementById("btn-register-submit").disabled = false;
-    }
-
-    async function handleRegister(e) {
+    window.handleLogin = async function (e) {
       e.preventDefault();
-      const btn = document.getElementById("btn-register-submit");
-      btn.disabled = true;
+      const cpf = normalizeCpf(document.getElementById("login-cpf").value);
+      const pass = document.getElementById("login-password").value;
+      const feedback = document.getElementById("auth-feedback");
 
-      try {
-        const nome = document.getElementById("reg-name").value.trim();
-        const cpf = cleanCpf(document.getElementById("reg-cpf").value);
-        const dataNascimento = document.getElementById("reg-birth").value;
-        const senha = document.getElementById("reg-password").value;
-        const countryCode = document.getElementById("reg-country").value;
-
-        if (!nome || cpf.length < 6 || !dataNascimento || !senha || !countryCode) {
-          showToast("Please fill in all fields including Country.", true);
-          btn.disabled = false;
-          return;
-        }
-
-        const existing = await getUserRecord(cpf);
-        if (existing) {
-          showToast("Account already exists for this CPF/ID.", true);
-          btn.disabled = false;
-          return;
-        }
-
-        const countryObj = WORLD_COUNTRIES.find(c => c.code === countryCode) || WORLD_COUNTRIES[0];
-        const age = calculateAge(dataNascimento);
-        const isMinor = age < 18;
-        const now = Date.now();
-
-        const newUser = {
-          nome,
-          cpf,
-          senha,
-          dataNascimento,
-          country: countryObj.code,
-          countryName: countryObj.name,
-          lang: countryObj.lang,
-          currencyCode: countryObj.currency,
-          currencySymbol: countryObj.symbol,
-          saldo: 0,
-          lastOnline: now,
-          lastPixDate: null,
-          isMinor
-        };
-
-        await saveUserRecord(cpf, newUser);
-        currentUser = newUser;
-        applyLocale(newUser.lang, newUser.country, newUser.currencyCode, newUser.currencySymbol);
-        startLoadingScreen();
-      } catch (err) {
-        console.error(err);
-        showToast("Could not create account. Please try again.", true);
-        btn.disabled = false;
-      }
-    }
-
-    async function handleLogin(e) {
-      e.preventDefault();
-      const cpf = cleanCpf(document.getElementById("login-cpf").value);
-      const senha = document.getElementById("login-password").value;
-
-      const user = await getUserRecord(cpf);
-      if (!user) {
-        showToast("Account not found.", true);
-        return;
-      }
-      if (user.senha !== senha) {
-        showToast("Invalid password.", true);
+      const user = await getUserByCpf(cpf);
+      if (!user || user.password !== pass) {
+        feedback.textContent = "Invalid CPF or password.";
+        feedback.className = "rounded-2xl p-3 text-xs font-bold bg-red-50 text-red-700 border border-red-200";
+        feedback.classList.remove("hidden");
         return;
       }
 
       user.lastOnline = Date.now();
-      await saveUserRecord(cpf, user);
+      await saveUser(user);
       currentUser = user;
-      const cObj = WORLD_COUNTRIES.find(c => c.code === user.country) || WORLD_COUNTRIES[0];
-      applyLocale(user.lang || cObj.lang, user.country || cObj.code, user.currencyCode || cObj.currency, user.currencySymbol || cObj.symbol);
-      enterMainApp();
-    }
+      applyLocaleForCountryCode(user.country || "US");
+      document.getElementById("btn-logout").classList.remove("hidden");
 
-    // Loading & Age Verify
-    function startLoadingScreen() {
-      showScreen("screen-loading");
-      let progress = 0;
-      const bar = document.getElementById("loading-bar");
-      const percent = document.getElementById("loading-percent");
-      const detail = document.getElementById("loading-detail");
-
-      const timer = setInterval(() => {
-        progress += 5;
-        if (progress > 100) progress = 100;
-        bar.style.width = progress + "%";
-        percent.textContent = progress + "%";
-        detail.textContent = `${t("loadingDetail")} (${Math.min(progress * 10, 1000)}/1000)`;
-        if (progress >= 100) {
-          clearInterval(timer);
-          setTimeout(showAgeVerificationScreen, 350);
-        }
-      }, 90);
-    }
-
-    function showAgeVerificationScreen() {
-      showScreen("screen-age-verify");
-      document.getElementById("age-verify-birth").textContent = formatDate(currentUser.dataNascimento);
-      const icon = document.getElementById("age-verify-icon");
-      const msg = document.getElementById("age-verify-message");
-      if (currentUser.isMinor) {
-        icon.className = "w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-amber-100 text-amber-600";
-        msg.innerHTML = t("minorMsg");
+      if (!user.ageVerified) {
+        enterDashboard();
+        openCameraAgeVerification(false);
       } else {
-        icon.className = "w-16 h-16 mx-auto rounded-2xl flex items-center justify-center mb-4 bg-green-100 text-green-600";
-        msg.innerHTML = t("adultMsg");
+        enterDashboard();
+      }
+    };
+
+    window.handleRegister = async function (e) {
+      e.preventDefault();
+      const name = document.getElementById("reg-name").value.trim();
+      const cpf = normalizeCpf(document.getElementById("reg-cpf").value);
+      const birthDate = document.getElementById("reg-birth").value;
+      const country = document.getElementById("reg-country").value;
+      const password = document.getElementById("reg-password").value;
+      const feedback = document.getElementById("auth-feedback");
+
+      if (cpf.length < 5) {
+        feedback.textContent = "Please enter a valid CPF.";
+        feedback.className = "rounded-2xl p-3 text-xs font-bold bg-red-50 text-red-700 border border-red-200";
+        feedback.classList.remove("hidden");
+        return;
+      }
+
+      const existing = await getUserByCpf(cpf);
+      if (existing) {
+        feedback.textContent = "An account with this CPF already exists.";
+        feedback.className = "rounded-2xl p-3 text-xs font-bold bg-red-50 text-red-700 border border-red-200";
+        feedback.classList.remove("hidden");
+        return;
+      }
+
+      pendingRegisterPayload = { name, cpf, birthDate, country, password };
+
+      if (calculateAge(birthDate) < 18) {
+        document.getElementById("modal-minor-warning").classList.remove("hidden");
+      } else {
+        await finalizeAccountCreation();
+      }
+    };
+
+    window.closeMinorModal = function () {
+      document.getElementById("modal-minor-warning").classList.add("hidden");
+    };
+
+    window.confirmMinorModalAndCreate = async function () {
+      document.getElementById("modal-minor-warning").classList.add("hidden");
+      await finalizeAccountCreation();
+    };
+
+    async function finalizeAccountCreation() {
+      if (!pendingRegisterPayload) return;
+      const p = pendingRegisterPayload;
+      pendingRegisterPayload = null;
+
+      const isMinor = calculateAge(p.birthDate) < 18;
+      const newUser = {
+        name: p.name,
+        cpf: p.cpf,
+        password: p.password,
+        birthDate: p.birthDate,
+        country: p.country,
+        balance: 0,
+        lastOnline: Date.now(),
+        lastPixDate: null,
+        isMinor,
+        birthLocked: false,
+        ageVerified: false
+      };
+
+      await saveUser(newUser);
+      currentUser = newUser;
+      applyLocaleForCountryCode(newUser.country);
+      document.getElementById("btn-logout").classList.remove("hidden");
+
+      showScreen("screen-loading");
+      const bar = document.getElementById("loading-bar");
+      const counter = document.getElementById("loading-counter");
+      let progress = 0;
+
+      const interval = setInterval(() => {
+        progress += 25;
+        const clamped = Math.min(1000, progress);
+        bar.style.width = `${(clamped / 1000) * 100}%`;
+        counter.textContent = `${clamped.toLocaleString()} / 1,000`;
+        if (clamped >= 1000) {
+          clearInterval(interval);
+          setTimeout(() => {
+            openCameraAgeVerification(true);
+          }, 300);
+        }
+      }, 35);
+    }
+
+    window.logoutUser = function () {
+      stopCamera();
+      currentUser = null;
+      selectedRecipient = null;
+      document.getElementById("btn-logout").classList.add("hidden");
+      resetToEnglishDefault();
+      showScreen("screen-auth");
+    };
+
+    // Front-camera age verification
+    window.openCameraAgeVerification = async function (fromOnboarding = false) {
+      cameraFromOnboarding = fromOnboarding;
+      const modal = document.getElementById("modal-camera-verify");
+      modal.classList.remove("hidden");
+      document.getElementById("cam-fallback-note").classList.add("hidden");
+      document.getElementById("cam-result-box").classList.add("hidden");
+      document.getElementById("cam-preview-img").classList.add("hidden");
+      document.getElementById("cam-video").classList.remove("hidden");
+      document.getElementById("cam-status-text").textContent = t("camRequesting");
+
+      stopCamera();
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: "user" },
+            audio: false
+          });
+          const video = document.getElementById("cam-video");
+          video.srcObject = cameraStream;
+          await video.play();
+          document.getElementById("cam-status-text").textContent = t("camScanning");
+        } catch (err) {
+          const note = document.getElementById("cam-fallback-note");
+          note.textContent = t("camFallback");
+          note.classList.remove("hidden");
+          document.getElementById("cam-status-text").textContent = t("camUpload");
+        }
+      } else {
+        const note = document.getElementById("cam-fallback-note");
+        note.textContent = t("camFallback");
+        note.classList.remove("hidden");
+      }
+    };
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(tr => tr.stop());
+        cameraStream = null;
       }
     }
 
-    function finishAgeVerification() {
-      enterMainApp();
-    }
+    window.closeCameraModal = function () {
+      stopCamera();
+      document.getElementById("modal-camera-verify").classList.add("hidden");
+      if (cameraFromOnboarding && currentUser) {
+        showAgeSummaryScreen();
+      }
+    };
 
-    // Main app
-    function enterMainApp() {
-      showScreen("screen-main");
-      updateHeaderUI();
-      renderSettingsList();
-      switchMainTab("home");
-      refreshUserData(true);
+    window.handleSelfieFile = function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("cam-preview-img");
+      img.src = URL.createObjectURL(file);
+      img.classList.remove("hidden");
+      document.getElementById("cam-video").classList.add("hidden");
+      document.getElementById("cam-status-text").textContent = "Selfie loaded";
+    };
 
-      clearInterval(dbPollTimer);
-      dbPollTimer = setInterval(() => refreshUserData(true), 5000);
-    }
-
-    function updateHeaderUI() {
+    window.completeCameraAgeVerification = async function () {
       if (!currentUser) return;
-      const parts = currentUser.nome.trim().split(/\s+/);
-      const initials = (parts[0][0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
-      document.getElementById("header-avatar").textContent = initials;
-      document.getElementById("header-user-name").textContent = currentUser.nome;
-      document.getElementById("header-balance").textContent = formatMoney(currentUser.saldo);
-      document.getElementById("header-country-tag").textContent = `${currentUser.country || "US"} · ${currentUser.currencyCode || "USD"}`;
+      const mode = document.getElementById("cam-age-mode").value;
+      const regAge = calculateAge(currentUser.birthDate);
 
-      const badge = document.getElementById("header-age-badge");
-      badge.textContent = currentUser.isMinor ? t("minorBadge") : t("adult");
-      badge.className = currentUser.isMinor
-        ? "inline-flex items-center mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-300 text-amber-950"
-        : "inline-flex items-center mt-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/25 text-white";
+      let detectedAge = regAge;
+      if (mode === "adult") detectedAge = Math.max(24, regAge >= 18 ? regAge : 24);
+      else if (mode === "minor") detectedAge = 14;
 
-      const cpfFmt = formatCpf(currentUser.cpf);
-      document.getElementById("home-user-cpf").textContent = cpfFmt;
-      document.getElementById("pix-my-cpf").textContent = cpfFmt;
-      document.getElementById("cfg-name").textContent = currentUser.nome;
-      document.getElementById("cfg-cpf").textContent = cpfFmt;
-      document.getElementById("cfg-country").textContent = `${currentUser.countryName || currentUser.country || "US"} (${currentUser.currencyCode || "USD"})`;
-      document.getElementById("cfg-birth").value = formatDate(currentUser.dataNascimento);
-    }
+      const isMinor = detectedAge < 18;
+      if (detectedAge !== regAge) {
+        currentUser.birthDate = birthDateFromAge(detectedAge);
+      }
+      currentUser.isMinor = isMinor;
+      currentUser.birthLocked = isMinor;
+      currentUser.ageVerified = true;
+      currentUser.lastOnline = Date.now();
 
-    function switchMainTab(tab) {
-      ["home", "pix", "history", "settings"].forEach(id => {
-        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
-        document.getElementById(`nav-${id}`).className = id === tab
-          ? "flex flex-col items-center gap-1 py-1.5 rounded-xl text-rock-600 bg-rock-50 font-semibold text-[11px] transition"
-          : "flex flex-col items-center gap-1 py-1.5 rounded-xl text-gray-400 hover:text-rock-600 font-semibold text-[11px] transition";
-      });
-      if (tab === "pix") getAllUsers();
-    }
+      await saveUser(currentUser);
 
-    async function refreshUserData(silent = false) {
-      if (!currentUser) return;
-      const fresh = await getUserRecord(currentUser.cpf);
-      if (fresh) currentUser = fresh;
-      updateHeaderUI();
-      await getAllUsers();
-      const txs = await getAllTransactions();
-      renderTransactions(txs);
-      if (!silent) showToast("Updated!");
-    }
+      const box = document.getElementById("cam-result-box");
+      box.classList.remove("hidden");
+      if (isMinor) {
+        box.className = "rounded-xl p-2.5 text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200";
+        box.textContent = `${t("minorSummary")} (${detectedAge}y)`;
+      } else {
+        box.className = "rounded-xl p-2.5 text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-200";
+        box.textContent = `${t("adultSummary")} (${detectedAge}y)`;
+      }
 
-    function logout() {
-      clearInterval(dbPollTimer);
-      currentUser = null;
-      selectedRecipient = null;
-      document.getElementById("form-register").reset();
-      document.getElementById("form-login").reset();
-      applyLocale("en", "US", "USD", "$");
-      showScreen("screen-auth");
-    }
+      setTimeout(() => {
+        stopCamera();
+        document.getElementById("modal-camera-verify").classList.add("hidden");
+        showAgeSummaryScreen();
+      }, 900);
+    };
 
-    function renderSettingsList() {
-      if (!currentUser) return;
+    function showAgeSummaryScreen() {
+      showScreen("screen-age-summary");
       const isMinor = !!currentUser.isMinor;
-      document.getElementById("cfg-summary-text").textContent = isMinor
-        ? `5 / 20 ${t("lockedByAge")}`
-        : `20 / 20 ${t("active")}`;
+      document.getElementById("age-summary-msg").textContent = isMinor ? t("minorSummary") : t("adultSummary");
+      document.getElementById("age-summary-birth-val").textContent = currentUser.birthDate;
+      document.getElementById("age-summary-lock-val").textContent = isMinor ? t("lockedStatus") : t("unlockedStatus");
+    }
 
-      document.getElementById("settings-20-list").innerHTML = BANK_SETTINGS.map(item => {
-        const locked = isMinor && item.restrictedForMinor;
+    window.enterDashboard = function () {
+      showScreen("screen-dashboard");
+      renderDashboard();
+      refreshAllData();
+    };
+
+    function renderDashboard() {
+      if (!currentUser) return;
+      const countryObj = WORLD_COUNTRIES.find(c => c.code === currentUser.country) || WORLD_COUNTRIES[0];
+      document.getElementById("dash-holder-name").textContent = currentUser.name;
+      document.getElementById("dash-country-badge").textContent = `${countryObj.name} · ${currentCurrency.code}`;
+      document.getElementById("dash-age-badge").textContent = currentUser.isMinor ? "Under 18 (5 Locked)" : "18+ Verified";
+      document.getElementById("dash-balance").textContent = formatCurrency(currentUser.balance);
+      document.getElementById("dash-cpf-display").textContent = currentUser.cpf;
+
+      document.getElementById("unverified-camera-banner").classList.toggle("hidden", !!currentUser.ageVerified);
+
+      const birthInput = document.getElementById("settings-birth-input");
+      birthInput.value = currentUser.birthDate || "";
+      const locked = !!currentUser.birthLocked || !!currentUser.isMinor;
+      birthInput.disabled = locked;
+      document.getElementById("birth-lock-badge").classList.toggle("hidden", !locked);
+
+      const grid = document.getElementById("settings-grid");
+      grid.innerHTML = TWENTY_SETTINGS.map(item => {
+        const isRestricted = !!currentUser.isMinor && item.minorLocked;
         return `
-          <div class="bg-white rounded-2xl p-3.5 border ${locked ? "border-amber-200 bg-amber-50/40" : "border-gray-100"} flex items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold ${locked ? "bg-amber-100 text-amber-700" : "bg-rock-50 text-rock-600"}">${item.id}</div>
-              <div>
-                <p class="text-sm font-bold ${locked ? "text-gray-500" : "text-gray-800"}">${item.title}</p>
-                <p class="text-xs text-gray-500">${item.desc}</p>
-                ${locked ? `<p class="text-[11px] font-bold text-amber-700 mt-1">${t("lockedByAge")}</p>` : ""}
-              </div>
-            </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${locked ? "bg-amber-100 text-amber-700" : "bg-green-100 text-green-700"}">${locked ? "🔒" : t("active")}</span>
+          <div class="flex items-center justify-between p-3 rounded-2xl border ${isRestricted ? "bg-red-50/70 border-red-200" : "bg-orange-50/50 border-orange-100"}">
+            <span class="text-xs font-bold ${isRestricted ? "text-red-800" : "text-gray-800"}">${item.id}. ${item.name}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${isRestricted ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}">
+              ${isRestricted ? "LOCKED" : "ACTIVE"}
+            </span>
           </div>
         `;
       }).join("");
     }
 
-    // Pix actions
-    function copyMyCpf() {
-      const txt = formatCpf(currentUser.cpf);
+    window.updateBirthDateFromSettings = async function () {
+      if (!currentUser || currentUser.birthLocked || currentUser.isMinor) return;
+      const val = document.getElementById("settings-birth-input").value;
+      if (!val) return;
+      currentUser.birthDate = val;
+      currentUser.isMinor = calculateAge(val) < 18;
+      if (currentUser.isMinor) currentUser.birthLocked = true;
+      await saveUser(currentUser);
+      renderDashboard();
+      showToast("Birth date updated");
+    };
+
+    window.switchDashTab = function (tab) {
+      ["transfer", "history", "settings"].forEach(name => {
+        document.getElementById(`tab-${name}`).classList.toggle("hidden", name !== tab);
+        const btn = document.getElementById(`nav-${name}`);
+        btn.className = name === tab
+          ? "py-2.5 rounded-xl text-xs font-extrabold bg-rock-500 text-white shadow transition"
+          : "py-2.5 rounded-xl text-xs font-extrabold text-gray-600 hover:text-rock-600 transition";
+      });
+      if (tab === "history") refreshAllData();
+    };
+
+    window.copyCpfPixKey = function () {
+      if (!currentUser) return;
+      const text = currentUser.cpf;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
       const ta = document.createElement("textarea");
-      ta.value = txt;
+      ta.value = text;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand("copy");
+      try { document.execCommand("copy"); } catch {}
       document.body.removeChild(ta);
-      showToast(`${t("copy")}: ${txt}`);
-    }
+      showToast("CPF / Pix Key copied");
+    };
 
-    async function searchPixUsers() {
-      const q = document.getElementById("pix-search-input").value.trim().toLowerCase();
-      const cq = cleanCpf(q);
-      const box = document.getElementById("pix-search-results");
-      if (!q) { box.innerHTML = ""; return; }
+    window.addTestDeposit = async function () {
+      if (!currentUser) return;
+      currentUser.balance = Number(currentUser.balance || 0) + 100;
+      currentUser.lastOnline = Date.now();
+      await saveUser(currentUser);
+      renderDashboard();
+      showToast(`+ ${formatCurrency(100)}`);
+    };
 
-      const users = await getAllUsers();
-      const matches = Object.values(users).filter(u => {
-        if (!u || !u.cpf || u.cpf === currentUser.cpf) return false;
-        return (u.nome || "").toLowerCase().includes(q) || (cq && u.cpf.includes(cq));
-      });
-
-      if (!matches.length) {
-        box.innerHTML = `<p class="text-xs text-gray-400 text-center py-2">No users found.</p>`;
-        return;
-      }
-
-      box.innerHTML = matches.map(u => `
-        <button type="button" onclick="selectRecipient('${u.cpf}')" class="w-full text-left bg-gray-50 hover:bg-rock-50 border border-gray-200 hover:border-rock-300 rounded-xl p-3 flex items-center justify-between transition">
-          <div>
-            <p class="text-sm font-bold text-gray-800">${u.nome}</p>
-            <p class="text-xs font-mono text-gray-500">${formatCpf(u.cpf)}</p>
-          </div>
-          <span class="text-xs font-bold text-rock-600">${t("continueBtn")}</span>
-        </button>
-      `).join("");
-    }
-
-    async function selectRecipient(cpf) {
-      const u = await getUserRecord(cpf);
-      if (!u) return;
-      selectedRecipient = u;
-      document.getElementById("pix-search-results").innerHTML = "";
-      document.getElementById("pix-dest-name").textContent = u.nome;
-      document.getElementById("pix-dest-cpf").textContent = formatCpf(u.cpf);
-      document.getElementById("pix-selected-card").classList.remove("hidden");
-      document.getElementById("pix-success-card").classList.add("hidden");
-    }
-
-    function clearSelectedRecipient() {
+    window.findRecipient = async function () {
+      const q = document.getElementById("recipient-query").value.trim().toLowerCase();
+      const notFound = document.getElementById("recipient-not-found");
+      const box = document.getElementById("recipient-box");
+      notFound.classList.add("hidden");
+      box.classList.add("hidden");
       selectedRecipient = null;
-      document.getElementById("pix-selected-card").classList.add("hidden");
-      document.getElementById("pix-amount-input").value = "";
-    }
 
-    async function initiatePixSecurityCheck() {
-      if (!selectedRecipient) return;
-      const amount = parseFloat(document.getElementById("pix-amount-input").value);
-      if (isNaN(amount) || amount <= 0) {
-        showToast("Enter a valid amount.", true);
+      if (!q) return;
+      const users = await getAllUsers();
+      const qCpf = normalizeCpf(q);
+      const match = Object.values(users).find(u =>
+        (qCpf && normalizeCpf(u.cpf) === qCpf) ||
+        String(u.name || "").toLowerCase().includes(q)
+      );
+
+      if (!match) {
+        notFound.textContent = "User not found.";
+        notFound.classList.remove("hidden");
         return;
       }
-      if (currentUser.isMinor && amount > 1000) {
-        showToast("Minor limit: max 1,000 per Pix.", true);
-        return;
-      }
-      pendingPixAmount = amount;
 
-      const freshRec = await getUserRecord(selectedRecipient.cpf);
-      if (freshRec) selectedRecipient = freshRec;
-
-      const THREE_DAYS = 3 * 24 * 60 * 60 * 1000;
+      selectedRecipient = match;
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
       const now = Date.now();
-      const offline = !selectedRecipient.lastOnline || (now - selectedRecipient.lastOnline > THREE_DAYS);
-      const noPix = !selectedRecipient.lastPixDate || (now - selectedRecipient.lastPixDate > THREE_DAYS);
+      const offline3d = !match.lastOnline || (now - match.lastOnline) > threeDaysMs;
+      const noPix3d = !match.lastPixDate || (now - match.lastPixDate) > threeDaysMs;
+      const trusted = !offline3d && !noPix3d;
 
-      if (offline || noPix) {
-        const reasons = [];
-        if (offline) reasons.push("offline for 3+ days");
-        if (noPix) reasons.push("no Pix in 3+ days");
-        document.getElementById("modal-pix-warning-reason").textContent = reasons.join(" · ");
-        document.getElementById("modal-pix-warning").classList.remove("hidden");
+      document.getElementById("recipient-name").textContent = match.name;
+      document.getElementById("recipient-cpf").textContent = match.cpf;
+      const pill = document.getElementById("recipient-trust-pill");
+      pill.textContent = trusted ? t("trusted") : t("untrusted");
+      pill.className = trusted
+        ? "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700"
+        : "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-red-100 text-red-700";
+      box.classList.remove("hidden");
+    };
+
+    window.initiateTransferSecurityCheck = function () {
+      if (!currentUser || !selectedRecipient) return;
+      const amount = Number(document.getElementById("transfer-amount").value);
+      if (!amount || amount <= 0) {
+        showToast("Enter a valid amount");
+        return;
+      }
+      if (Number(currentUser.balance || 0) < amount) {
+        showToast("Insufficient balance");
+        return;
+      }
+      pendingAmount = amount;
+
+      const threeDaysMs = 3 * 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      const reasons = [];
+      if (!selectedRecipient.lastOnline || (now - selectedRecipient.lastOnline) > threeDaysMs) {
+        reasons.push(t("secReasonOffline"));
+      }
+      if (!selectedRecipient.lastPixDate || (now - selectedRecipient.lastPixDate) > threeDaysMs) {
+        reasons.push(t("secReasonPix"));
+      }
+
+      if (reasons.length > 0) {
+        const list = document.getElementById("sec-modal-reasons");
+        list.innerHTML = reasons.map(r => `<li>${r}</li>`).join("");
+        document.getElementById("modal-security-warning").classList.remove("hidden");
       } else {
         executePixTransfer();
       }
-    }
+    };
 
-    function closePixWarningModal() {
-      document.getElementById("modal-pix-warning").classList.add("hidden");
-    }
+    window.closeSecurityModal = function () {
+      document.getElementById("modal-security-warning").classList.add("hidden");
+    };
 
-    async function executePixTransfer() {
-      closePixWarningModal();
-      const sender = (await getUserRecord(currentUser.cpf)) || currentUser;
-      const recipient = (await getUserRecord(selectedRecipient.cpf)) || selectedRecipient;
+    window.executePixTransfer = async function () {
+      document.getElementById("modal-security-warning").classList.add("hidden");
+      if (!currentUser || !selectedRecipient || pendingAmount <= 0) return;
 
-      if ((Number(sender.saldo) || 0) < pendingPixAmount) {
-        showToast("Insufficient balance.", true);
+      const freshSender = (await getUserByCpf(currentUser.cpf)) || currentUser;
+      const freshReceiver = (await getUserByCpf(selectedRecipient.cpf)) || selectedRecipient;
+
+      if (Number(freshSender.balance || 0) < pendingAmount) {
+        showToast("Insufficient balance");
         return;
       }
 
       const now = Date.now();
-      const txId = "tx_" + now + "_" + Math.random().toString(36).slice(2, 7);
-      const txData = {
-        id: txId,
-        fromCpf: sender.cpf,
-        fromName: sender.nome,
-        toCpf: recipient.cpf,
-        toName: recipient.nome,
-        amount: pendingPixAmount,
-        currencySymbol: sender.currencySymbol || activeCurrency.symbol,
-        currencyCode: sender.currencyCode || activeCurrency.code,
+      freshSender.balance = Number(freshSender.balance || 0) - pendingAmount;
+      freshSender.lastPixDate = now;
+      freshSender.lastOnline = now;
+
+      freshReceiver.balance = Number(freshReceiver.balance || 0) + pendingAmount;
+      freshReceiver.lastPixDate = now;
+
+      await saveUser(freshSender);
+      await saveUser(freshReceiver);
+      currentUser = freshSender;
+
+      const tx = {
+        id: "TX-" + Math.random().toString(36).slice(2, 9).toUpperCase(),
+        fromCpf: freshSender.cpf,
+        fromName: freshSender.name,
+        toCpf: freshReceiver.cpf,
+        toName: freshReceiver.name,
+        amount: pendingAmount,
+        currency: currentCurrency.symbol,
         timestamp: now
       };
 
-      sender.saldo = Number((Number(sender.saldo) - pendingPixAmount).toFixed(2));
-      sender.lastPixDate = now;
-      sender.lastOnline = now;
-      recipient.saldo = Number(((Number(recipient.saldo) || 0) + pendingPixAmount).toFixed(2));
+      await saveTransaction(tx);
+      lastReceiptTx = tx;
+      pendingAmount = 0;
+      document.getElementById("transfer-amount").value = "";
+      renderDashboard();
+      refreshAllData();
+      openReceiptModal(tx);
+    };
 
-      await saveUserRecord(sender.cpf, sender);
-      await saveUserRecord(recipient.cpf, recipient);
-
-      const localTx = readLocalStore("rockpay_transactions");
-      localTx[txId] = txData;
-      writeLocalStore("rockpay_transactions", localTx);
-      if (db) {
-        try { await db.ref(`transactions/${txId}`).set(txData); } catch (_) {}
-      }
-
-      currentUser = sender;
-      lastCompletedTx = txData;
-      updateHeaderUI();
-      const txs = await getAllTransactions();
-      renderTransactions(txs);
-
-      document.getElementById("pix-selected-card").classList.add("hidden");
-      document.getElementById("pix-success-summary").textContent = `${formatMoney(pendingPixAmount)} → ${recipient.nome}`;
-      document.getElementById("pix-success-card").classList.remove("hidden");
-      showToast(t("pixSuccess"));
+    function openReceiptModal(tx) {
+      document.getElementById("receipt-details").innerHTML = `
+        <div class="flex justify-between"><span class="text-gray-500">ID</span><span class="font-mono font-bold">${tx.id}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">From</span><span class="font-bold">${tx.fromName} (${tx.fromCpf})</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">To</span><span class="font-bold">${tx.toName} (${tx.toCpf})</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Amount</span><span class="font-extrabold text-rock-700">${formatCurrency(tx.amount)}</span></div>
+        <div class="flex justify-between"><span class="text-gray-500">Date</span><span>${new Date(tx.timestamp).toLocaleString()}</span></div>
+      `;
+      document.getElementById("modal-receipt").classList.remove("hidden");
     }
 
-    function resetPixForm() {
-      selectedRecipient = null;
-      pendingPixAmount = 0;
-      document.getElementById("pix-search-input").value = "";
-      document.getElementById("pix-amount-input").value = "";
-      document.getElementById("pix-search-results").innerHTML = "";
-      document.getElementById("pix-selected-card").classList.add("hidden");
-      document.getElementById("pix-success-card").classList.add("hidden");
-    }
+    window.closeReceiptModal = function () {
+      document.getElementById("modal-receipt").classList.add("hidden");
+    };
 
-    function renderTransactions(txObj) {
+    window.downloadReceiptPNG = function () {
+      if (!lastReceiptTx) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 640;
+      canvas.height = 420;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#fff7ed";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#ea580c";
+      ctx.fillRect(0, 0, canvas.width, 96);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px Inter, sans-serif";
+      ctx.fillText("RockPay — Pix Receipt", 32, 60);
+
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 20px Inter, sans-serif";
+      const lines = [
+        `Receipt ID: ${lastReceiptTx.id}`,
+        `From: ${lastReceiptTx.fromName} (${lastReceiptTx.fromCpf})`,
+        `To: ${lastReceiptTx.toName} (${lastReceiptTx.toCpf})`,
+        `Amount: ${formatCurrency(lastReceiptTx.amount)}`,
+        `Date: ${new Date(lastReceiptTx.timestamp).toLocaleString()}`,
+        "Status: COMPLETED"
+      ];
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, 32, 155 + idx * 40);
+      });
+
+      const link = document.createElement("a");
+      link.download = `${lastReceiptTx.id}-rockpay-receipt.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    };
+
+    async function refreshAllData() {
       if (!currentUser) return;
-      const myCpf = currentUser.cpf;
-      const list = Object.values(txObj || {})
-        .filter(tx => tx && (tx.fromCpf === myCpf || tx.toCpf === myCpf))
-        .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const latest = await getUserByCpf(currentUser.cpf);
+      if (latest) {
+        currentUser = { ...currentUser, ...latest };
+        renderDashboard();
+      }
+      const allTx = await getAllTransactions();
+      const mine = allTx.filter(tx => tx.fromCpf === currentUser.cpf || tx.toCpf === currentUser.cpf);
+      const listEl = document.getElementById("history-list");
 
-      const histEl = document.getElementById("history-list");
-      const recEl = document.getElementById("home-recent-list");
-
-      if (!list.length) {
-        const empty = `<div class="bg-white rounded-2xl p-5 text-center text-xs text-gray-400 border border-gray-100">${t("noTransfers")}</div>`;
-        histEl.innerHTML = empty;
-        recEl.innerHTML = empty;
+      if (!mine.length) {
+        listEl.innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">No Pix transfers yet.</p>`;
         return;
       }
 
-      const row = (tx, compact) => {
-        const isSent = tx.fromCpf === myCpf;
-        const other = isSent ? tx.toName : tx.fromName;
-        const enc = encodeURIComponent(JSON.stringify(tx));
+      listEl.innerHTML = mine.map(tx => {
+        const isSent = tx.fromCpf === currentUser.cpf;
         return `
-          <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-sm flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <p class="text-sm font-bold text-gray-800 truncate">${isSent ? t("sent") : t("received")} · ${other}</p>
-              <p class="text-[11px] text-gray-400">${new Date(tx.timestamp).toLocaleString()}</p>
+          <div class="flex items-center justify-between p-3.5 rounded-2xl border border-orange-100 bg-orange-50/40">
+            <div>
+              <p class="text-xs font-extrabold text-gray-900">${isSent ? "Sent to " + tx.toName : "Received from " + tx.fromName}</p>
+              <p class="text-[11px] text-gray-500 font-mono">${isSent ? tx.toCpf : tx.fromCpf} · ${new Date(tx.timestamp).toLocaleString()}</p>
             </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-extrabold ${isSent ? "text-red-600" : "text-green-600"}">${isSent ? "-" : "+"} ${formatMoney(tx.amount)}</p>
-              ${!compact ? `<button type="button" onclick="downloadReceiptFromEncoded('${enc}')" class="text-[11px] font-bold text-rock-600 hover:underline">${t("receipt")}</button>` : ""}
-            </div>
+            <span class="text-sm font-extrabold ${isSent ? "text-red-600" : "text-emerald-600"}">
+              ${isSent ? "-" : "+"}${formatCurrency(tx.amount)}
+            </span>
           </div>
         `;
-      };
-
-      histEl.innerHTML = list.map(tx => row(tx, false)).join("");
-      recEl.innerHTML = list.slice(0, 3).map(tx => row(tx, true)).join("");
+      }).join("");
     }
 
-    function downloadReceiptFromEncoded(enc) {
-      downloadReceipt(JSON.parse(decodeURIComponent(enc)));
-    }
-
-    function downloadReceipt(tx) {
-      if (!tx) return;
-      const canvas = document.createElement("canvas");
-      canvas.width = 600;
-      canvas.height = 700;
-      const ctx = canvas.getContext("2d");
-
-      const grad = ctx.createLinearGradient(0, 0, 600, 140);
-      grad.addColorStop(0, "#FF6B00");
-      grad.addColorStop(1, "#FF8C00");
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, 600, 700);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 600, 140);
-
-      ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 38px Inter, Arial, sans-serif";
-      ctx.fillText("RockPay", 40, 70);
-      ctx.font = "18px Inter, Arial, sans-serif";
-      ctx.fillText(`${t("receipt")} · Pix`, 40, 108);
-
-      ctx.fillStyle = "#FF6B00";
-      ctx.font = "bold 40px Inter, Arial, sans-serif";
-      ctx.fillText(formatMoney(tx.amount), 40, 220);
-
-      ctx.fillStyle = "#111827";
-      ctx.font = "20px Inter, Arial, sans-serif";
-      ctx.fillText(`From: ${tx.fromName} (${formatCpf(tx.fromCpf)})`, 40, 310);
-      ctx.fillText(`To: ${tx.toName} (${formatCpf(tx.toCpf)})`, 40, 360);
-      ctx.fillText(`Date: ${new Date(tx.timestamp).toLocaleString()}`, 40, 410);
-      ctx.fillText(`ID: ${tx.id}`, 40, 460);
-
-      const link = document.createElement("a");
-      link.download = `rockpay-receipt-${tx.id}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    }
-
-    // Boot in 100% English + USD
-    window.addEventListener("DOMContentLoaded", () => {
-      applyLocale("en", "US", "USD", "$");
-    });
+    // Boot in 100% English
+    initCountries();
+    resetToEnglishDefault();
+    showScreen("screen-auth");
   </script>
 </body>
 </html>
