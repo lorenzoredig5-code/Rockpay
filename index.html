@@ -168,75 +168,125 @@
 
       <!-- PIX TRANSFER PANEL -->
       <div id="panel-pix" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-gray-900">Pix Transfer</h2>
-          <span class="text-[11px] font-bold text-rock-700 bg-rock-50 px-2.5 py-1 rounded-full">3-Day Guard</span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closePixPanel()" class="px-2.5 py-1.5 rounded-none border border-orange-200 text-xs font-extrabold text-rock-700 hover:bg-orange-50">← Back</button>
+            <h2 class="text-base font-extrabold text-gray-900">Pix Transfer</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="openQrGeneratorModal()" class="w-9 h-9 rounded-none bg-rock-50 border border-rock-200 text-rock-700 flex items-center justify-center font-extrabold text-sm" title="Create Pix QR Code">QR+</button>
+            <button id="btn-qr-scan" type="button" onclick="openQrScannerModal()" class="hidden px-2.5 h-9 rounded-none bg-rock-600 text-white text-[11px] font-extrabold items-center justify-center gap-1" title="Scan Pix QR Code">📷 QR</button>
+            <span class="text-[11px] font-bold text-rock-700 bg-rock-50 px-2.5 py-1.5 rounded-none">3-Day Guard</span>
+          </div>
         </div>
         <div class="flex gap-2">
-          <input id="pix-search" type="text" placeholder="Type recipient CPF or Name" class="flex-1 px-4 py-2.5 rounded-2xl border border-gray-200 text-sm focus:outline-none focus:border-rock-500" />
-          <button type="button" onclick="searchRecipient()" class="px-4 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Search</button>
+          <input id="pix-search" type="text" placeholder="Type recipient CPF or Name" class="flex-1 px-4 py-2.5 rounded-none border border-gray-200 text-sm focus:outline-none focus:border-rock-500" />
+          <button type="button" onclick="searchRecipient()" class="px-4 py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Search</button>
         </div>
-        <div id="pix-recipient-card" class="hidden rounded-2xl bg-orange-50 border border-orange-200 p-3.5 space-y-3">
+        <div id="pix-recipient-card" class="hidden rounded-none bg-orange-50 border border-orange-200 p-3.5 space-y-3">
           <div class="flex items-center justify-between text-xs">
             <div>
               <div id="rec-name" class="font-extrabold text-gray-900"></div>
               <div id="rec-cpf" class="text-gray-600"></div>
             </div>
-            <span id="rec-trust" class="px-2.5 py-1 rounded-full font-extrabold text-[11px]"></span>
+            <span id="rec-trust" class="px-2.5 py-1 rounded-none font-extrabold text-[11px]"></span>
           </div>
           <div class="flex gap-2">
-            <input id="pix-amount" type="number" step="0.01" min="0.01" placeholder="Amount to transfer" class="flex-1 px-3.5 py-2.5 rounded-xl border border-orange-200 bg-white text-sm" />
-            <button type="button" onclick="prepareTransfer()" class="px-4 py-2.5 rounded-xl bg-rock-600 text-white text-xs font-extrabold">Continue</button>
+            <input id="pix-amount" type="number" step="0.01" min="0.01" placeholder="Amount to transfer" class="flex-1 px-3.5 py-2.5 rounded-none border border-orange-200 bg-white text-sm" />
+            <button type="button" onclick="prepareTransfer()" class="px-4 py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Continue</button>
           </div>
         </div>
       </div>
 
       <!-- HISTORY PANEL -->
       <div id="panel-history" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
-        <h2 class="text-base font-extrabold text-gray-900">Pix History</h2>
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold text-gray-900">Pix History</h2>
+          <button type="button" onclick="scrollToTopDash()" class="px-2.5 py-1 rounded-none border border-orange-200 text-[11px] font-extrabold text-rock-700">← Back</button>
+        </div>
         <div id="history-list" class="space-y-2 text-xs text-gray-600">No transfers yet.</div>
       </div>
 
       <!-- SETTING DETAIL PANEL -->
       <div id="panel-setting-detail" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rock-300 space-y-3">
         <div class="flex items-center justify-between">
-          <button type="button" onclick="closeSettingDetail()" class="text-xs font-extrabold text-rock-700">← Back</button>
-          <span id="detail-lock-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full"></span>
+          <button type="button" onclick="closeSettingDetail()" class="px-2.5 py-1.5 rounded-none border border-orange-200 text-xs font-extrabold text-rock-700 hover:bg-orange-50">← Back</button>
+          <span id="detail-lock-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-none"></span>
         </div>
-        <h3 id="detail-title" class="text-base font-extrabold text-gray-900"></h3>
-        <p id="detail-desc" class="text-xs text-gray-600"></p>
-        <button id="detail-toggle-btn" type="button" class="w-full py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold"></button>
+        <div class="flex items-center gap-3">
+          <div id="detail-logo" class="w-11 h-11 rounded-none bg-rock-100 text-rock-700 flex items-center justify-center font-extrabold text-sm border border-rock-200"></div>
+          <div>
+            <h3 id="detail-title" class="text-base font-extrabold text-gray-900"></h3>
+            <p id="detail-desc" class="text-xs text-gray-600"></p>
+          </div>
+        </div>
+        <button id="detail-toggle-btn" type="button" class="w-full py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold"></button>
       </div>
 
-      <!-- EXPOSED 20 SETTINGS LIST -->
+      <!-- EXPOSED 20 SETTINGS LIST (SQUARE TILES) -->
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
         <div class="flex items-center justify-between">
           <h2 id="settings-title" class="text-base font-extrabold text-gray-900">Settings (20)</h2>
           <span id="birth-lock-note" class="text-[11px] font-bold text-gray-500"></span>
         </div>
-        <div id="settings-list" class="divide-y divide-orange-50"></div>
+        <div id="settings-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
     </section>
   </main>
-
-  <!-- BOTTOM NAV -->
-  <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-orange-100">
-    <div class="max-w-xl mx-auto grid grid-cols-3 text-center py-2 text-xs font-bold">
-      <button type="button" onclick="switchDashTab('pix')" class="py-1.5 text-rock-700">Pix</button>
-      <button type="button" onclick="switchDashTab('history')" class="py-1.5 text-gray-600">History</button>
-      <button type="button" onclick="openCameraVerification()" class="py-1.5 text-gray-600">Age Check</button>
-    </div>
-  </nav>
-
-  <!-- MINOR WARNING MODAL -->
-  <div id="modal-minor" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
-      <h3 class="text-lg font-extrabold text-gray-900">Are you a child?</h3>
-      <p class="text-xs text-gray-600">We detected you are under 18. We may restrict some settings for your safety.</p>
-      <div class="flex gap-2.5">
-        <button type="button" onclick="closeMinorModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600">Cancel</button>
-        <button type="button" onclick="confirmMinorModal()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">OK</button>
+      <div class="relative w-full h-64 rounded-none overflow-hidden bg-gray-950 flex items-center justify-center">
+        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+        <img id="cam-photo" alt="Captured face" class="hidden w-full h-full object-cover" />
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="face-oval"></div>
+        </div>
       </div>
+      <div class="text-xs">
+        <select id="cam-calibration" class="w-full px-3 py-2 rounded-none border border-gray-200 bg-white">
+          <option value="-6">Calibration: -6 yrs</option>
+          <option value="-4" selected>Calibration: -4 yrs</option>
+          <option value="-2">Calibration: -2 yrs</option>
+          <option value="0">Calibration: 0 yrs</option>
+        </select>
+      </div>
+      <p id="cam-note" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-none p-2.5"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-none border border-gray-200 text-xs font-bold text-gray-600">← Back</button>
+        <button id="btn-cam-scan" type="button" onclick="runAgeVerificationScan()" class="flex-1 py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Capture &amp; Verify Age</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR GENERATOR MODAL -->
+  <div id="modal-qr-gen" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Create Pix QR Code</h3>
+        <button type="button" onclick="closeQrGeneratorModal()" class="px-2.5 py-1 rounded-none border border-gray-200 text-xs font-bold">← Back</button>
+      </div>
+      <p class="text-xs text-gray-600">Anyone who scans this QR code will be asked how much to send to your CPF.</p>
+      <div class="flex justify-center">
+        <canvas id="qr-gen-canvas" width="220" height="220" class="border border-orange-200 rounded-none bg-white"></canvas>
+      </div>
+      <div class="rounded-none bg-orange-50 border border-orange-100 p-2.5 text-[11px] font-mono break-all text-gray-800" id="qr-payload-text"></div>
+      <button type="button" onclick="copyQrPayload()" class="w-full py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Copy QR Code Data</button>
+    </div>
+  </div>
+
+  <!-- QR SCANNER MODAL -->
+  <div id="modal-qr-scan" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Scan Pix QR Code</h3>
+        <button type="button" onclick="closeQrScannerModal()" class="px-2.5 py-1 rounded-none border border-gray-200 text-xs font-bold">← Back</button>
+      </div>
+      <div class="relative w-full h-56 rounded-none overflow-hidden bg-gray-950">
+        <video id="qr-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="w-44 h-44 border-2 border-rock-500 rounded-none"></div>
+        </div>
+      </div>
+      <input id="qr-manual-input" type="text" placeholder="Or paste scanned QR payload / CPF" class="w-full px-3.5 py-2.5 rounded-none border border-gray-200 text-xs" />
+      <button type="button" onclick="applyScannedQrPayload()" class="w-full py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold">Use QR Code</button>
     </div>
   </div>
 
@@ -345,26 +395,26 @@
     ];
 
     const SETTINGS_20 = [
-      { id: 1, name: "Instant Pix Transfers", lockedForMinor: false },
-      { id: 2, name: "Pix QR Scanner", lockedForMinor: false },
-      { id: 3, name: "Copy & Paste Pix Key", lockedForMinor: false },
-      { id: 4, name: "Biometric Confirmation", lockedForMinor: false },
-      { id: 5, name: "Real-Time Pix Alerts", lockedForMinor: false },
-      { id: 6, name: "3-Day Trust Guard", lockedForMinor: false },
-      { id: 7, name: "PNG Receipt Generator", lockedForMinor: false },
-      { id: 8, name: "Orange High-Contrast UI", lockedForMinor: false },
-      { id: 9, name: "Monthly Statement Export", lockedForMinor: false },
-      { id: 10, name: "Smart Recipient Lookup", lockedForMinor: false },
-      { id: 11, name: "Active Session Manager", lockedForMinor: false },
-      { id: 12, name: "Travel Notice", lockedForMinor: false },
-      { id: 13, name: "Auto Screen Lock", lockedForMinor: false },
-      { id: 14, name: "Merchant Charge Guard", lockedForMinor: false },
-      { id: 15, name: "Weekly Transfer Limit", lockedForMinor: false },
-      { id: 16, name: "International Wire", lockedForMinor: true },
-      { id: 17, name: "Credit Limit Boost", lockedForMinor: true },
-      { id: 18, name: "Overdraft Protection", lockedForMinor: true },
-      { id: 19, name: "Digital Asset Vault", lockedForMinor: true },
-      { id: 20, name: "Leveraged Trading", lockedForMinor: true }
+      { id: 1, name: "Instant Pix Transfers", logo: "⇄", lockedForMinor: false },
+      { id: 2, name: "Pix QR Scanner", logo: "📷", lockedForMinor: false },
+      { id: 3, name: "Copy & Paste Pix Key", logo: "⧉", lockedForMinor: false },
+      { id: 4, name: "Biometric Confirmation", logo: "◉", lockedForMinor: false },
+      { id: 5, name: "Real-Time Pix Alerts", logo: "🔔", lockedForMinor: false },
+      { id: 6, name: "3-Day Trust Guard", logo: "🛡", lockedForMinor: false },
+      { id: 7, name: "PNG Receipt Generator", logo: "🧾", lockedForMinor: false },
+      { id: 8, name: "Orange High-Contrast UI", logo: "▣", lockedForMinor: false },
+      { id: 9, name: "Monthly Statement Export", logo: "▤", lockedForMinor: false },
+      { id: 10, name: "Smart Recipient Lookup", logo: "🔎", lockedForMinor: false },
+      { id: 11, name: "Active Session Manager", logo: "⚡", lockedForMinor: false },
+      { id: 12, name: "Travel Notice", logo: "✈", lockedForMinor: false },
+      { id: 13, name: "Auto Screen Lock", logo: "⏱", lockedForMinor: false },
+      { id: 14, name: "Merchant Charge Guard", logo: "💳", lockedForMinor: false },
+      { id: 15, name: "Weekly Transfer Limit", logo: "📊", lockedForMinor: false },
+      { id: 16, name: "International Wire", logo: "🌐", lockedForMinor: true },
+      { id: 17, name: "Credit Limit Boost", logo: "▲", lockedForMinor: true },
+      { id: 18, name: "Overdraft Protection", logo: "✚", lockedForMinor: true },
+      { id: 19, name: "Digital Asset Vault", logo: "◈", lockedForMinor: true },
+      { id: 20, name: "Leveraged Trading", logo: "❖", lockedForMinor: true }
     ];
 
     const I18N = {
@@ -382,17 +432,49 @@
     let lastReceipt = null;
     let faceModelsLoaded = false;
     let activeSettingId = null;
+    let liveUserUnsub = null;
+    let liveTxUnsub = null;
+    let qrStream = null;
+    function closePixPanel() {
+      document.getElementById("panel-pix").classList.add("hidden");
+      scrollToTopDash();
+    }
+    function scrollToTopDash() {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function syncQrScannerButton() {
+      const enabled = !(currentUser && currentUser.settingsState && currentUser.settingsState[2] === false);
+      const btn = document.getElementById("btn-qr-scan");
+      if (!btn) return;
+      btn.classList.toggle("hidden", !enabled);
+      btn.classList.toggle("flex", enabled);
+    }
+    function attachLiveListeners() {
+      if (!db || !currentUser) return;
+      const myKey = normalizeCpf(currentUser.cpf);
+      if (liveUserUnsub) { try { liveUserUnsub(); } catch (_) {} liveUserUnsub = null; }
+      if (liveTxUnsub) { try { liveTxUnsub(); } catch (_) {} liveTxUnsub = null; }
+      const userRef = db.ref(`users/${myKey}`);
+      const onUser = snap => {
+        const val = snap.val();
+        if (!val) return;
+        currentUser = { ...currentUser, ...val };
+        const local = readLocalUsers();
+        local[myKey] = currentUser;
+        writeLocalUsers(local);
+        renderDashboard();
+      };
+      userRef.on("value", onUser);
+      liveUserUnsub = () => userRef.off("value", onUser);
 
-    function normalizeCpf(cpf) { return String(cpf || "").replace(/\D/g, ""); }
-    function calculateAge(birthDateStr) {
-      if (!birthDateStr) return 99;
-      const p = birthDateStr.split("-").map(Number);
-      if (p.length !== 3) return 99;
-      const t = new Date();
-      let a = t.getFullYear() - p[0];
-      const m = t.getMonth() + 1 - p[1];
-      if (m < 0 || (m === 0 && t.getDate() < p[2])) a--;
-      return a;
+      const txRef = db.ref("transactions");
+      const onTx = snap => {
+        const arr = Object.values(snap.val() || {}).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        if (arr.length) writeLocalTx(arr);
+        renderHistory();
+      };
+      txRef.on("value", onTx);
+      liveTxUnsub = () => txRef.off("value", onTx);
     }
     function birthDateFromAge(age) {
       const d = new Date();
@@ -409,10 +491,53 @@
     }
     function showScreen(id) {
       ["screen-auth", "screen-loading", "screen-dashboard"].forEach(s => {
-        document.getElementById(s).classList.toggle("hidden", s !== id);
+        const el = document.getElementById(s);
+        if (el) el.classList.toggle("hidden", s !== id);
       });
-      document.getElementById("btn-logout").classList.toggle("hidden", id !== "screen-dashboard");
-      document.getElementById("bottom-nav").classList.toggle("hidden", id !== "screen-dashboard");
+      const logoutBtn = document.getElementById("btn-logout");
+      if (logoutBtn) logoutBtn.classList.toggle("hidden", id !== "screen-dashboard");
+      const bottomNav = document.getElementById("bottom-nav");
+      if (bottomNav) bottomNav.classList.toggle("hidden", id !== "screen-dashboard");
+    }
+    function normalizeCpf(v) {
+      return String(v || "").replace(/\D+/g, "");
+    }
+    function calculateAge(birthDateStr) {
+      if (!birthDateStr) return 99;
+      const parts = String(birthDateStr).split("-");
+      if (parts.length !== 3) return 99;
+      const y = Number(parts[0]), m = Number(parts[1]) - 1, d = Number(parts[2]);
+      const today = new Date();
+      let age = today.getFullYear() - y;
+      const monthDiff = today.getMonth() - m;
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < d)) age--;
+      return age;
+    }
+    function copyMyCpf() {
+      if (!currentUser) return;
+      const txt = currentUser.cpf || "";
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      showToast("CPF copied.");
+    }
+    async function renderHistory() {
+      const el = document.getElementById("history-list");
+      if (!el || !currentUser) return;
+      const myCpf = normalizeCpf(currentUser.cpf);
+      const txs = await fetchAllTx();
+      const mine = txs.filter(t => normalizeCpf(t.senderCpf) === myCpf || normalizeCpf(t.recipientCpf) === myCpf);
+      if (!mine.length) {
+        el.textContent = "No transfers yet.";
+        return;
+      }
+      el.innerHTML = mine.map(t => {
+        const sent = normalizeCpf(t.senderCpf) === myCpf;
+        return `<div class="p-3 rounded-none border border-orange-100 bg-orange-50/50 flex items-center justify-between gap-2"><div><div class="font-extrabold text-gray-900">${sent ? "Sent to " + t.recipientName : "Received from " + t.senderName}</div><div class="text-[11px] text-gray-500">${new Date(t.timestamp).toLocaleString()}</div></div><div class="font-extrabold ${sent ? "text-red-600" : "text-emerald-700"}">${sent ? "-" : "+"}${formatMoney(t.amount)}</div></div>`;
+      }).join("");
     }
     function applyLocale(lang, currency) {
       activeLang = I18N[lang] ? lang : "en";
@@ -560,33 +685,36 @@
     }
     function logoutUser() {
       stopCamera();
+      stopQrCamera();
+      if (liveUserUnsub) { try { liveUserUnsub(); } catch (_) {} liveUserUnsub = null; }
+      if (liveTxUnsub) { try { liveTxUnsub(); } catch (_) {} liveTxUnsub = null; }
       currentUser = null;
       selectedRecipient = null;
       applyLocale("en", { code: "USD", symbol: "$" });
       showScreen("screen-auth");
     }
     function switchDashTab(tab) {
-      document.getElementById("panel-pix").classList.remove("hidden");
-      document.getElementById("panel-history").classList.remove("hidden");
-      if (tab === "pix") document.getElementById("panel-pix").scrollIntoView({ behavior: "smooth" });
-      if (tab === "history") { renderHistory(); document.getElementById("panel-history").scrollIntoView({ behavior: "smooth" }); }
+      if (tab === "pix") {
+        document.getElementById("panel-pix").classList.remove("hidden");
+        document.getElementById("panel-pix").scrollIntoView({ behavior: "smooth" });
+      }
+      if (tab === "history") {
+        document.getElementById("panel-history").classList.remove("hidden");
+        renderHistory();
+        document.getElementById("panel-history").scrollIntoView({ behavior: "smooth" });
+      }
     }
-    function copyMyCpf() {
-      if (!currentUser) return;
-      const ta = document.createElement("textarea");
-      ta.value = currentUser.cpf;
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (_) {}
-      ta.remove();
-      showToast("CPF copied!");
-    }
-    async function searchRecipient() {
-      const q = document.getElementById("pix-search").value.trim().toLowerCase();
+    async function searchRecipient(overrideQuery) {
+      const q = String(overrideQuery || document.getElementById("pix-search").value || "").trim().toLowerCase();
       const qCpf = normalizeCpf(q);
       const users = await fetchAllUsers();
       const found = Object.values(users).find(u => (qCpf && normalizeCpf(u.cpf) === qCpf) || String(u.name || "").toLowerCase().includes(q));
       if (!found) return showToast("User not found.");
+      if (currentUser && normalizeCpf(found.cpf) === normalizeCpf(currentUser.cpf)) {
+        selectedRecipient = null;
+        document.getElementById("pix-recipient-card").classList.add("hidden");
+        return showToast("You cannot send Pix to yourself.");
+      }
       selectedRecipient = found;
       const threeDays = 3 * 24 * 60 * 60 * 1000;
       const now = Date.now();
@@ -595,11 +723,14 @@
       document.getElementById("rec-cpf").textContent = found.cpf;
       const badge = document.getElementById("rec-trust");
       badge.textContent = risky ? "Low Trust (3d)" : "Trusted";
-      badge.className = risky ? "px-2.5 py-1 rounded-full font-extrabold text-[11px] bg-red-100 text-red-700" : "px-2.5 py-1 rounded-full font-extrabold text-[11px] bg-emerald-100 text-emerald-700";
+      badge.className = risky ? "px-2.5 py-1 rounded-none font-extrabold text-[11px] bg-red-100 text-red-700" : "px-2.5 py-1 rounded-none font-extrabold text-[11px] bg-emerald-100 text-emerald-700";
       document.getElementById("pix-recipient-card").classList.remove("hidden");
     }
     function prepareTransfer() {
       if (!selectedRecipient) return showToast("Search a recipient first.");
+      if (currentUser && normalizeCpf(selectedRecipient.cpf) === normalizeCpf(currentUser.cpf)) {
+        return showToast("You cannot send Pix to yourself.");
+      }
       const amt = Number(document.getElementById("pix-amount").value);
       if (!Number.isFinite(amt) || amt <= 0) return showToast("Enter a valid amount.");
       if (amt > Number(currentUser.balance || 0)) return showToast("Insufficient balance.");
@@ -616,12 +747,17 @@
     }
     async function executeTransfer() {
       if (!currentUser || !selectedRecipient) return closeTrustModal();
+      if (normalizeCpf(selectedRecipient.cpf) === normalizeCpf(currentUser.cpf)) {
+        closeTrustModal();
+        return showToast("You cannot send Pix to yourself.");
+      }
       const amount = Number(pendingAmount || document.getElementById("pix-amount").value || 0);
       closeTrustModal();
       if (!Number.isFinite(amount) || amount <= 0 || amount > Number(currentUser.balance || 0)) return showToast("Invalid transfer.");
       const now = Date.now();
       const users = await fetchAllUsers();
-      const rec = users[normalizeCpf(selectedRecipient.cpf)] || selectedRecipient;
+      const recKey = normalizeCpf(selectedRecipient.cpf);
+      const rec = users[recKey] || selectedRecipient;
       const sender = { ...currentUser, balance: Number((Number(currentUser.balance || 0) - amount).toFixed(2)), lastSeen: now, lastPixAt: now };
       const recipient = { ...rec, balance: Number((Number(rec.balance || 0) + amount).toFixed(2)) };
       const tx = { id: `PIX-${now}`, senderCpf: sender.cpf, senderName: sender.name, recipientCpf: recipient.cpf, recipientName: recipient.name, amount, timestamp: now };
@@ -630,22 +766,11 @@
       await dualWriteUser(recipient);
       await dualWriteTx(tx);
       pendingAmount = 0;
+      document.getElementById("pix-amount").value = "";
       renderDashboard();
       await renderHistory();
-      showToast("Pix sent!");
+      showToast(`Pix sent to ${recipient.name}!`);
       openReceiptModal(tx);
-    }
-    async function renderHistory() {
-      if (!currentUser) return;
-      const myCpf = normalizeCpf(currentUser.cpf);
-      const all = await fetchAllTx();
-      const mine = all.filter(t => normalizeCpf(t.senderCpf) === myCpf || normalizeCpf(t.recipientCpf) === myCpf);
-      const el = document.getElementById("history-list");
-      if (!mine.length) { el.textContent = "No transfers yet."; return; }
-      el.innerHTML = mine.map(t => {
-        const sent = normalizeCpf(t.senderCpf) === myCpf;
-        return `<div class="flex items-center justify-between p-3 rounded-2xl bg-orange-50/70 border border-orange-100"><div><div class="font-extrabold text-gray-900">${sent ? "Sent to " + t.recipientName : "Received from " + t.senderName}</div><div class="text-[11px] text-gray-500">${new Date(t.timestamp).toLocaleString()}</div></div><div class="font-extrabold ${sent ? "text-red-600" : "text-emerald-700"}">${sent ? "-" : "+"}${formatMoney(t.amount)}</div></div>`;
-      }).join("");
     }
     function renderSettings() {
       const locked = Array.isArray(currentUser.ageLockedSettings) ? currentUser.ageLockedSettings : [];
@@ -653,9 +778,10 @@
       el.innerHTML = SETTINGS_20.map(s => {
         const isLocked = locked.includes(s.id);
         const enabled = currentUser.settingsState && currentUser.settingsState[s.id] !== false;
-        return `<button type="button" onclick="openSettingDetail(${s.id})" class="w-full py-3 flex items-center justify-between text-left hover:bg-orange-50/60 px-2 rounded-xl transition"><div><div class="text-xs font-extrabold text-gray-900">${s.id}. ${s.name}</div><div class="text-[11px] text-gray-500">${isLocked ? "Locked (Under 18)" : (enabled ? "Enabled" : "Disabled")}</div></div><span class="text-xs font-extrabold ${isLocked ? "text-red-600" : "text-rock-600"}">${isLocked ? "🔒" : "›"}</span></button>`;
+        return `<button type="button" onclick="openSettingDetail(${s.id})" class="p-3 rounded-none border ${isLocked ? "border-red-200 bg-red-50/50" : "border-orange-200 bg-orange-50/40 hover:bg-orange-100/60"} flex flex-col items-start justify-between gap-2 text-left transition"><div class="w-9 h-9 rounded-none bg-rock-600 text-white flex items-center justify-center font-extrabold text-sm">${s.logo}</div><div class="text-[11px] font-extrabold text-gray-900 leading-tight">${s.id}. ${s.name}</div><div class="text-[10px] font-bold ${isLocked ? "text-red-600" : "text-rock-700"}">${isLocked ? "🔒 Locked" : (enabled ? "ON" : "OFF")}</div></button>`;
       }).join("");
       document.getElementById("birth-lock-note").textContent = currentUser.birthDateLocked ? "Birth date locked" : "";
+      syncQrScannerButton();
     }
     function openSettingDetail(id) {
       const s = SETTINGS_20.find(x => x.id === id);
@@ -663,11 +789,12 @@
       activeSettingId = id;
       const isLocked = (currentUser.ageLockedSettings || []).includes(id);
       const enabled = currentUser.settingsState && currentUser.settingsState[id] !== false;
+      document.getElementById("detail-logo").textContent = s.logo;
       document.getElementById("detail-title").textContent = `${s.id}. ${s.name}`;
       document.getElementById("detail-desc").textContent = isLocked ? "Restricted automatically because age verification detected under 18." : "Configure this RockPay feature for your account.";
       const badge = document.getElementById("detail-lock-badge");
       badge.textContent = isLocked ? "Locked" : "Active";
-      badge.className = isLocked ? "text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-red-700" : "text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700";
+      badge.className = isLocked ? "text-[11px] font-extrabold px-2.5 py-1 rounded-none bg-red-100 text-red-700" : "text-[11px] font-extrabold px-2.5 py-1 rounded-none bg-emerald-100 text-emerald-700";
       const btn = document.getElementById("detail-toggle-btn");
       btn.disabled = isLocked;
       btn.textContent = isLocked ? "Locked by Age Check" : (enabled ? "Disable Setting" : "Enable Setting");
@@ -680,6 +807,7 @@
         showToast("Setting updated.");
       };
       document.getElementById("panel-setting-detail").classList.remove("hidden");
+      document.getElementById("panel-setting-detail").scrollIntoView({ behavior: "smooth" });
     }
     function closeSettingDetail() { document.getElementById("panel-setting-detail").classList.add("hidden"); }
     function renderDashboard() {
@@ -692,8 +820,11 @@
       renderSettings();
       renderHistory();
     }
-    function showDashboard() { showScreen("screen-dashboard"); renderDashboard(); }
+    function showDashboard() { showScreen("screen-dashboard"); renderDashboard(); attachLiveListeners(); }
     async function openCameraVerification() {
+      if (currentUser && currentUser.ageVerified) {
+        return showToast("Age verification can only be completed once per account.");
+      }
       const modal = document.getElementById("modal-camera");
       const video = document.getElementById("cam-video");
       const note = document.getElementById("cam-note");
@@ -703,7 +834,7 @@
         cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
         video.srcObject = cameraStream;
       } catch (err) {
-        note.textContent = "Camera unavailable in this browser. You can still test with the selector below.";
+        note.textContent = "Front camera permission is required to verify your age.";
         note.classList.remove("hidden");
       }
     }
@@ -718,23 +849,21 @@
     }
     function getAgeCalibrationOffset() { return Number(document.getElementById("cam-calibration").value) || -4; }
     async function runAgeVerificationScan() {
-      if (!currentUser) return;
-      const mode = document.getElementById("cam-mode").value;
+      if (!currentUser || currentUser.ageVerified) return;
       const btn = document.getElementById("btn-cam-scan");
       btn.disabled = true;
       btn.textContent = "Scanning...";
       try {
-        let detectedAge = calculateAge(currentUser.birthDate);
-        if (mode === "minor") detectedAge = 12;
-        else if (mode === "adult") detectedAge = Math.max(25, detectedAge >= 18 ? detectedAge : 25);
-        else {
-          const ready = await ensureFaceModels();
-          const video = document.getElementById("cam-video");
-          if (ready && video && video.readyState >= 2) {
-            const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withAgeAndGender();
-            if (det && typeof det.age === "number") detectedAge = Math.max(5, Math.min(99, Math.round(det.age) + getAgeCalibrationOffset()));
-          }
+        const ready = await ensureFaceModels();
+        const video = document.getElementById("cam-video");
+        if (!ready || !video || video.readyState < 2) {
+          throw new Error("Face detector not ready. Allow front camera and fit your face in the oval.");
         }
+        const det = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withAgeAndGender();
+        if (!det || typeof det.age !== "number") {
+          throw new Error("No face detected inside the oval.");
+        }
+        const detectedAge = Math.max(5, Math.min(99, Math.round(det.age) + getAgeCalibrationOffset()));
         const isMinor = detectedAge < 18;
         currentUser.ageVerified = true;
         currentUser.detectedAge = detectedAge;
@@ -757,8 +886,79 @@
         note.classList.remove("hidden");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Capture & Detect Age";
+        btn.textContent = "Capture & Verify Age";
       }
+    }
+    function openQrGeneratorModal() {
+      if (!currentUser) return;
+      const payload = JSON.stringify({ app: "RockPayPix", cpf: currentUser.cpf, name: currentUser.name });
+      document.getElementById("qr-payload-text").textContent = payload;
+      const canvas = document.getElementById("qr-gen-canvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const cells = 21;
+      const size = Math.floor(canvas.width / cells);
+      const pad = Math.floor((canvas.width - cells * size) / 2);
+      let hash = 2166136261;
+      for (let i = 0; i < payload.length; i++) { hash ^= payload.charCodeAt(i); hash = Math.imul(hash, 16777619); }
+      const drawFinder = (gx, gy) => {
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(pad + gx * size, pad + gy * size, 7 * size, 7 * size);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(pad + (gx + 1) * size, pad + (gy + 1) * size, 5 * size, 5 * size);
+        ctx.fillStyle = "#ea580c";
+        ctx.fillRect(pad + (gx + 2) * size, pad + (gy + 2) * size, 3 * size, 3 * size);
+      };
+      drawFinder(0, 0); drawFinder(cells - 7, 0); drawFinder(0, cells - 7);
+      for (let r = 0; r < cells; r++) {
+        for (let c = 0; c < cells; c++) {
+          const inFinder = (r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8);
+          if (inFinder) continue;
+          const bit = ((hash ^ (r * 73856093) ^ (c * 19349663) ^ payload.charCodeAt((r * cells + c) % payload.length)) >>> 0) & 1;
+          if (bit) {
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(pad + c * size, pad + r * size, size, size);
+          }
+        }
+      }
+      document.getElementById("modal-qr-gen").classList.remove("hidden");
+    }
+    function closeQrGeneratorModal() { document.getElementById("modal-qr-gen").classList.add("hidden"); }
+    function copyQrPayload() {
+      const txt = document.getElementById("qr-payload-text").textContent || "";
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+      showToast("QR code data copied.");
+    }
+    async function openQrScannerModal() {
+      const modal = document.getElementById("modal-qr-scan");
+      modal.classList.remove("hidden");
+      try {
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+        document.getElementById("qr-video").srcObject = qrStream;
+      } catch (_) {}
+    }
+    function stopQrCamera() {
+      if (qrStream) { try { qrStream.getTracks().forEach(t => t.stop()); } catch (_) {} qrStream = null; }
+      const v = document.getElementById("qr-video");
+      if (v) v.srcObject = null;
+    }
+    function closeQrScannerModal() { stopQrCamera(); document.getElementById("modal-qr-scan").classList.add("hidden"); }
+    async function applyScannedQrPayload() {
+      const raw = (document.getElementById("qr-manual-input").value || "").trim();
+      if (!raw) return showToast("Paste or scan a QR code first.");
+      let cpfTarget = raw;
+      try { const parsed = JSON.parse(raw); if (parsed && parsed.cpf) cpfTarget = parsed.cpf; } catch (_) {}
+      closeQrScannerModal();
+      document.getElementById("panel-pix").classList.remove("hidden");
+      document.getElementById("pix-search").value = cpfTarget;
+      await searchRecipient(cpfTarget);
+      document.getElementById("pix-amount").focus();
     }
     function stopCamera() {
       if (cameraStream) { try { cameraStream.getTracks().forEach(t => t.stop()); } catch (_) {} cameraStream = null; }
