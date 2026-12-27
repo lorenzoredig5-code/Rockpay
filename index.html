@@ -247,7 +247,7 @@
       <!-- EXPOSED 20 SETTINGS LIST (SQUARE TILES) -->
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 id="settings-title" class="text-base font-extrabold text-gray-900">Settings (20)</h2>
+          <h2 id="settings-title" class="text-base font-extrabold text-gray-900">Nubank-Style Settings</h2>
           <div class="flex items-center gap-2">
             <select id="lang-select" onchange="changeSiteLanguage(this.value)" class="px-2 py-1 rounded-none border border-orange-200 bg-white text-[11px] font-bold text-rock-700">
               <option value="auto">Auto (Country)</option>
@@ -482,12 +482,42 @@
       { id: 17, name: "Credit Limit Boost", logo: "▲", lockedForMinor: true },
       { id: 18, name: "Overdraft Protection", logo: "✚", lockedForMinor: true },
       { id: 19, name: "Digital Asset Vault", logo: "◈", lockedForMinor: true },
-      { id: 20, name: "Leveraged Trading", logo: "❖", lockedForMinor: true }
+      { id: 20, name: "Leveraged Trading", logo: "❖", lockedForMinor: true },
+      { id: 21, name: "Pix Credit (Parcelado)", logo: "◫", lockedForMinor: true, inputLabel: "Max installments", inputPlaceholder: "e.g. 12" },
+      { id: 22, name: "Pix Automatico", logo: "↻", lockedForMinor: false, inputLabel: "Default billing day", inputPlaceholder: "e.g. 10" },
+      { id: 23, name: "Virtual Card", logo: "▭", lockedForMinor: true, inputLabel: "Virtual card label", inputPlaceholder: "e.g. Subscriptions" },
+      { id: 24, name: "Temporary Card Freeze", logo: "❄", lockedForMinor: false },
+      { id: 25, name: "Contactless (NFC)", logo: "≋", lockedForMinor: false },
+      { id: 26, name: "Card Spend Limit", logo: "◰", lockedForMinor: false, inputLabel: "Monthly card cap", inputPlaceholder: "e.g. 1200.00" },
+      { id: 27, name: "Money Boxes (Caixinhas)", logo: "◧", lockedForMinor: false, inputLabel: "Goal name", inputPlaceholder: "e.g. Emergency fund" },
+      { id: 28, name: "Automatic Round-Ups", logo: "◎", lockedForMinor: false },
+      { id: 29, name: "CD / Yield Account", logo: "↗", lockedForMinor: true, inputLabel: "Target yield note", inputPlaceholder: "e.g. 100% CDI" },
+      { id: 30, name: "Stocks & ETFs", logo: "📈", lockedForMinor: true, inputLabel: "Watchlist ticker", inputPlaceholder: "e.g. NU / IVVB11" },
+      { id: 31, name: "Crypto Wallet", logo: "₿", lockedForMinor: true },
+      { id: 32, name: "Fixed Income Bonds", logo: "🏛", lockedForMinor: true },
+      { id: 33, name: "Bill Payment & Barcode", logo: "▮", lockedForMinor: false, inputLabel: "Default payer note", inputPlaceholder: "e.g. Utilities" },
+      { id: 34, name: "Debit Card Auto-Pay", logo: "✓", lockedForMinor: false },
+      { id: 35, name: "Personal Loan Offers", logo: "💼", lockedForMinor: true },
+      { id: 36, name: "FGTS Anticipation", logo: "🏦", lockedForMinor: true },
+      { id: 37, name: "Life & Family Insurance", logo: "☂", lockedForMinor: true, inputLabel: "Beneficiary name", inputPlaceholder: "e.g. Full name" },
+      { id: 38, name: "Phone & Device Cover", logo: "📱", lockedForMinor: false, inputLabel: "Device model", inputPlaceholder: "e.g. iPhone / Galaxy" },
+      { id: 39, name: "Open Finance Sharing", logo: "🔗", lockedForMinor: true },
+      { id: 40, name: "Trusted Contacts", logo: "👥", lockedForMinor: false, inputLabel: "Trusted contact CPF/name", inputPlaceholder: "e.g. Maria Silva" },
+      { id: 41, name: "Account Statements & IR", logo: "📄", lockedForMinor: false, inputLabel: "Tax year note", inputPlaceholder: "e.g. 2026" },
+      { id: 42, name: "Privacy Mode (Blur)", logo: "◐", lockedForMinor: false },
+      { id: 43, name: "NuTag / Toll Pass", logo: "🛣", lockedForMinor: true, inputLabel: "Vehicle license plate", inputPlaceholder: "e.g. ABC-1234" },
+      { id: 44, name: "Shopping Cashback Vault", logo: "🛍", lockedForMinor: false },
+      { id: 45, name: "International Card Mode", logo: "✈", lockedForMinor: true },
+      { id: 46, name: "DDA Direct Debit", logo: "📥", lockedForMinor: false },
+      { id: 47, name: "Salary Portability", logo: "💼", lockedForMinor: true, inputLabel: "Employer name", inputPlaceholder: "e.g. Company Ltda" },
+      { id: 48, name: "Family Account (18+)", logo: "👨‍👩‍👧", lockedForMinor: true, inputLabel: "Member CPF", inputPlaceholder: "000.000.000-00" },
+      { id: 49, name: "Recarga de Celular", logo: "📲", lockedForMinor: false, inputLabel: "Phone number", inputPlaceholder: "e.g. +55 11 99999-9999" },
+      { id: 50, name: "Invoice Split (Dividir)", logo: "➗", lockedForMinor: false, inputLabel: "Default split count", inputPlaceholder: "e.g. 2" }
     ];
 
     const I18N = {
-      en: { authTitle: "Welcome to RockPay", authDesc: "Start with 0 balance. Instant Pix transfers & smart age safety.", signIn: "Sign In", createAccount: "Create Account", logout: "Log out", loadingTitle: "Preparing the 1,000 settings that power RockPay...", settingsTitle: "Settings (20)" },
-      pt: { authTitle: "Bem-vindo ao RockPay", authDesc: "Comece com saldo zero. Pix instantâneo e proteção por idade.", signIn: "Entrar", createAccount: "Criar conta", logout: "Sair", loadingTitle: "Preparando as 1.000 configurações do RockPay...", settingsTitle: "Configurações (20)" }
+      en: { authTitle: "Welcome to RockPay", authDesc: "Start with 0 balance. Instant Pix transfers & smart age safety.", signIn: "Sign In", createAccount: "Create Account", logout: "Log out", loadingTitle: "Preparing the 1,000 settings that power RockPay...", settingsTitle: "Nubank-Style Settings (50)" },
+      pt: { authTitle: "Bem-vindo ao RockPay", authDesc: "Comece com saldo zero. Pix instantâneo e proteção por idade.", signIn: "Entrar", createAccount: "Criar conta", logout: "Sair", loadingTitle: "Preparando as 1.000 configurações do RockPay...", settingsTitle: "Configurações estilo Nubank (50)" }
     };
 
     let currentUser = null;
@@ -1067,7 +1097,9 @@
       el.innerHTML = SETTINGS_20.map(s => {
         const isLocked = locked.includes(s.id);
         const enabled = currentUser.settingsState && currentUser.settingsState[s.id] !== false;
-        return `<button type="button" onclick="openSettingDetail(${s.id})" class="p-3 rounded-none border ${isLocked ? "border-red-200 bg-red-50/50" : "border-orange-200 bg-orange-50/40 hover:bg-orange-100/60"} flex flex-col items-start justify-between gap-2 text-left transition"><div class="w-9 h-9 rounded-none bg-rock-600 text-white flex items-center justify-center font-extrabold text-sm">${s.logo}</div><div class="text-[11px] font-extrabold text-gray-900 leading-tight">${s.id}. ${s.name}</div><div class="text-[10px] font-bold ${isLocked ? "text-red-600" : "text-rock-700"}">${isLocked ? "🔒 Locked" : (enabled ? "ON" : "OFF")}</div></button>`;
+        const savedVal = currentUser.settingsValues && currentUser.settingsValues[s.id];
+        const modeLabel = s.inputLabel ? (savedVal ? `✎ ${savedVal}` : "✎ Input") : (enabled ? "ON" : "OFF");
+        return `<button type="button" onclick="openSettingDetail(${s.id})" class="p-3 rounded-none border ${isLocked ? "border-red-200 bg-red-50/50" : "border-orange-200 bg-orange-50/40 hover:bg-orange-100/60"} flex flex-col items-start justify-between gap-2 text-left transition"><div class="w-9 h-9 rounded-none bg-rock-600 text-white flex items-center justify-center font-extrabold text-sm">${s.logo}</div><div class="text-[11px] font-extrabold text-gray-900 leading-tight">${s.id}. ${s.name}</div><div class="text-[10px] font-bold truncate max-w-full ${isLocked ? "text-red-600" : "text-rock-700"}">${isLocked ? "🔒 18+ Only" : modeLabel}</div></button>`;
       }).join("");
       document.getElementById("birth-lock-note").textContent = currentUser.birthDateLocked ? "Birth date locked" : "";
       syncQrScannerButton();
@@ -1080,14 +1112,15 @@
       const enabled = currentUser.settingsState && currentUser.settingsState[id] !== false;
       document.getElementById("detail-logo").textContent = s.logo;
       document.getElementById("detail-title").textContent = `${s.id}. ${s.name}`;
-      document.getElementById("detail-desc").textContent = isLocked ? "Restricted automatically because age verification detected under 18." : "Configure this RockPay feature for your account.";
+      document.getElementById("detail-desc").textContent = isLocked ? "Adult-only setting (18+): locked automatically because age verification detected under 18." : (s.inputLabel ? "Configure both toggle status and custom saved value for this setting." : "Configure this RockPay feature for your account.");
       const badge = document.getElementById("detail-lock-badge");
-      badge.textContent = isLocked ? "Locked" : "Active";
+      badge.textContent = isLocked ? "Locked (18+)" : "Active";
       badge.className = isLocked ? "text-[11px] font-extrabold px-2.5 py-1 rounded-none bg-red-100 text-red-700" : "text-[11px] font-extrabold px-2.5 py-1 rounded-none bg-emerald-100 text-emerald-700";
       const btn = document.getElementById("detail-toggle-btn");
       btn.disabled = isLocked;
-      btn.textContent = isLocked ? "Locked by Age Check" : (enabled ? "Disable Setting" : "Enable Setting");
+      btn.textContent = isLocked ? "Locked by Age Check (18+)" : (enabled ? "Disable Setting" : "Enable Setting");
       btn.onclick = async () => {
+        if (isLocked || !currentUser) return;
         currentUser.settingsState = currentUser.settingsState || {};
         currentUser.settingsState[id] = !enabled;
         await dualWriteUser(currentUser);
@@ -1182,10 +1215,10 @@
         if (isMinor) {
           currentUser.birthDate = birthDateFromAge(detectedAge);
           currentUser.ageLockedSettings = SETTINGS_20.filter(s => s.lockedForMinor).map(s => s.id);
-          showToast(`Detected age ${detectedAge}: 5 settings & birth date locked.`);
+          showToast(`Detected age ${detectedAge}: adult settings & birth date locked.`);
         } else {
           currentUser.ageLockedSettings = [];
-          showToast(`Detected age ${detectedAge}: all 20 settings unlocked.`);
+          showToast(`Detected age ${detectedAge}: all Nubank settings unlocked.`);
         }
         await dualWriteUser(currentUser);
         closeCameraModal();
