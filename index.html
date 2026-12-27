@@ -180,6 +180,15 @@
         <div id="admin-tickets-list" class="space-y-2 text-xs text-gray-600">Nenhum ticket encontrado.</div>
       </div>
 
+      <!-- FAMILY MEMBERS CONTROL PANEL (18+ GUARDIAN) -->
+      <div id="panel-family-control" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rock-300 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-gray-900">Family Members Control</h2>
+          <button type="button" onclick="renderFamilyControlPanel()" class="px-2.5 py-1 rounded-none border border-orange-200 text-[11px] font-extrabold text-rock-700">Refresh</button>
+        </div>
+        <div id="family-children-list" class="space-y-2.5 text-xs text-gray-700">No linked minors yet.</div>
+      </div>
+
       <!-- PIX TRANSFER PANEL -->
       <div id="panel-pix" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
@@ -356,6 +365,14 @@
         </select>
       </div>
       <p id="cam-note" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-2.5"></p>
+      <div id="family-link-box" class="hidden rounded-2xl border border-orange-200 bg-orange-50 p-3 space-y-2.5">
+        <div class="text-xs font-extrabold text-gray-900">Family Members (18+ Guardian Required)</div>
+        <p class="text-[11px] text-gray-600">Minor detected. Enter the CPF and password of an existing 18+ account on RockPay.</p>
+        <input id="family-guardian-cpf" type="text" placeholder="Guardian CPF (18+ account)" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs" />
+        <input id="family-guardian-pass" type="password" placeholder="Guardian password" class="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs" />
+        <button id="btn-link-guardian" type="button" onclick="linkGuardianAccount()" class="w-full py-2.5 rounded-xl bg-rock-600 text-white text-xs font-extrabold">Link Guardian Account</button>
+        <p id="family-link-error" class="hidden text-[11px] font-bold text-red-700"></p>
+      </div>
       <div class="flex gap-2">
         <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-extrabold">Cancel</button>
         <button id="btn-cam-scan" type="button" onclick="runAgeVerificationScan()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Capture &amp; Verify Age</button>
@@ -1050,9 +1067,16 @@
       if (currentUser && normalizeCpf(selectedRecipient.cpf) === normalizeCpf(currentUser.cpf)) {
         return showToast("You cannot send Pix to yourself.");
       }
+      const guard = getFamilyGuardState(currentUser);
+      if (guard.active && guard.blockAllSpend) {
+        return showToast("Você está bloqueado de gastar porque seu familiar não quer, porque seu familiar ativou a opção de bloquear.");
+      }
       const amt = Number(document.getElementById("pix-amount").value);
       if (!Number.isFinite(amt) || amt <= 0) return showToast("Enter a valid amount.");
       if (amt > Number(currentUser.balance || 0)) return showToast("Insufficient balance.");
+      if (guard.active && amt > guard.remainingSpend) {
+        return showToast("Ops, seu familiar botou para você não gastar muito, por favor, espere seu familiar aumentar mais um pouco para você conseguir gastar mais.");
+      }
       pendingAmount = amt;
       const threeDays = 3 * 24 * 60 * 60 * 1000;
       const now = Date.now();
@@ -1073,11 +1097,28 @@
       const amount = Number(pendingAmount || document.getElementById("pix-amount").value || 0);
       closeTrustModal();
       if (!Number.isFinite(amount) || amount <= 0 || amount > Number(currentUser.balance || 0)) return showToast("Invalid transfer.");
+      const guard = getFamilyGuardState(currentUser);
+      if (guard.active && guard.blockAllSpend) {
+        return showToast("Você está bloqueado de gastar porque seu familiar não quer, porque seu familiar ativou a opção de bloquear.");
+      }
+      if (guard.active && amount > guard.remainingSpend) {
+        return showToast("Ops, seu familiar botou para você não gastar muito, por favor, espere seu familiar aumentar mais um pouco para você conseguir gastar mais.");
+      }
       const now = Date.now();
       const users = await fetchAllUsers();
       const recKey = normalizeCpf(selectedRecipient.cpf);
       const rec = users[recKey] || selectedRecipient;
-      const sender = { ...currentUser, balance: Number((Number(currentUser.balance || 0) - amount).toFixed(2)), lastSeen: now, lastPixAt: now };
+      const nextFamily = currentUser.familyControl ? {
+        ...currentUser.familyControl,
+        spentAmount: Number((Number(currentUser.familyControl.spentAmount || 0) + amount).toFixed(2))
+      } : currentUser.familyControl;
+      const sender = {
+        ...currentUser,
+        balance: Number((Number(currentUser.balance || 0) - amount).toFixed(2)),
+        lastSeen: now,
+        lastPixAt: now,
+        familyControl: nextFamily
+      };
       const recipient = { ...rec, balance: Number((Number(rec.balance || 0) + amount).toFixed(2)) };
       const tx = { id: `PIX-${now}`, senderCpf: sender.cpf, senderName: sender.name, recipientCpf: recipient.cpf, recipientName: recipient.name, amount, timestamp: now };
       currentUser = sender;
@@ -1154,7 +1195,9 @@
     function closeSettingDetail() { document.getElementById("panel-setting-detail").classList.add("hidden"); }
     function renderDashboard() {
       if (!currentUser) return;
-      document.getElementById("dash-balance").textContent = formatMoney(currentUser.balance);
+      const guard = getFamilyGuardState(currentUser);
+      const displayedBalance = guard.active && guard.blockAllSpend ? 0 : currentUser.balance;
+      document.getElementById("dash-balance").textContent = formatMoney(displayedBalance);
       document.getElementById("dash-name").textContent = currentUser.name;
       document.getElementById("dash-cpf").textContent = currentUser.cpf;
       const badge = document.getElementById("age-badge");
@@ -1162,6 +1205,103 @@
       renderSettings();
       renderHistory();
       renderAdminTickets();
+      renderFamilyControlPanel();
+    }
+    function getFamilyGuardState(user) {
+      const fc = user && user.familyControl;
+      if (!fc || !fc.guardianCpf) return { active: false, blockAllSpend: false, spendLimit: null, spentAmount: 0, remainingSpend: Infinity };
+      const spendLimit = fc.spendLimit == null ? null : Number(fc.spendLimit);
+      const spentAmount = Number(fc.spentAmount || 0);
+      const remainingSpend = spendLimit == null ? Infinity : Math.max(0, Number((spendLimit - spentAmount).toFixed(2)));
+      return { active: true, blockAllSpend: !!fc.blockAllSpend, spendLimit, spentAmount, remainingSpend };
+    }
+    function showFamilyLinkBox(errorMsg = "") {
+      const box = document.getElementById("family-link-box");
+      const errEl = document.getElementById("family-link-error");
+      if (box) box.classList.remove("hidden");
+      if (errEl) {
+        errEl.textContent = errorMsg;
+        errEl.classList.toggle("hidden", !errorMsg);
+      }
+    }
+    async function linkGuardianAccount() {
+      if (!currentUser) return;
+      const cpfInput = (document.getElementById("family-guardian-cpf").value || "").trim();
+      const passInput = (document.getElementById("family-guardian-pass").value || "");
+      const gKey = normalizeCpf(cpfInput);
+      const users = await fetchAllUsers();
+      const guardian = users[gKey];
+      if (!guardian) return showFamilyLinkBox("Conta adulta não encontrada para esse CPF.");
+      if (gKey === normalizeCpf(currentUser.cpf)) return showFamilyLinkBox("A conta responsável precisa ser outra pessoa.");
+      const guardianAge = guardian.detectedAge != null ? Number(guardian.detectedAge) : calculateAge(guardian.birthDate);
+      if (guardianAge < 18) return showFamilyLinkBox("Erro: esta conta não tem 18 anos. Informe o CPF de uma conta adulta (18+).");
+      if (guardian.password !== passInput) return showFamilyLinkBox("Senha da conta adulta incorreta.");
+
+      currentUser.familyControl = {
+        guardianCpf: guardian.cpf,
+        guardianName: guardian.name,
+        spendLimit: currentUser.familyControl?.spendLimit ?? null,
+        spentAmount: currentUser.familyControl?.spentAmount ?? 0,
+        blockAllSpend: !!currentUser.familyControl?.blockAllSpend,
+        notifyGuardianPix: currentUser.familyControl?.notifyGuardianPix ?? true,
+        pausePixSending: !!currentUser.familyControl?.pausePixSending,
+        linkedAt: Date.now()
+      };
+      guardian.managedMinors = Array.from(new Set([...(guardian.managedMinors || []), normalizeCpf(currentUser.cpf)]));
+      await dualWriteUser(currentUser);
+      await dualWriteUser(guardian);
+      document.getElementById("family-link-box").classList.add("hidden");
+      closeCameraModal();
+      showDashboard();
+      showToast(`Responsável ${guardian.name} vinculado com sucesso.`);
+    }
+    async function renderFamilyControlPanel() {
+      const panel = document.getElementById("panel-family-control");
+      const listEl = document.getElementById("family-children-list");
+      if (!panel || !listEl || !currentUser) return;
+      const users = await fetchAllUsers();
+      const myKey = normalizeCpf(currentUser.cpf);
+      const minors = Object.values(users).filter(u => u.familyControl && normalizeCpf(u.familyControl.guardianCpf) === myKey);
+      panel.classList.toggle("hidden", minors.length === 0);
+      if (!minors.length) return;
+      listEl.innerHTML = minors.map(m => {
+        const fc = m.familyControl || {};
+        const limitVal = fc.spendLimit == null ? "" : fc.spendLimit;
+        const spent = Number(fc.spentAmount || 0);
+        const remaining = fc.spendLimit == null ? "Sem limite" : formatMoney(Math.max(0, Number(fc.spendLimit) - spent));
+        const mKey = normalizeCpf(m.cpf);
+        return `<div class="p-3 rounded-2xl border border-orange-200 bg-orange-50/50 space-y-2.5"><div class="flex items-center justify-between gap-2"><div><strong class="text-gray-900">${m.name}</strong> <span class="text-gray-500">(${m.cpf})</span></div><span class="text-[11px] font-extrabold text-rock-700">Restante: ${remaining}</span></div><div class="flex gap-2"><input id="fam-limit-${mKey}" type="number" step="0.01" min="0" value="${limitVal}" placeholder="Limite de gasto (ex: 15)" class="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs" /><button type="button" onclick="saveFamilySpendLimit('${mKey}')" class="px-3 py-1.5 rounded-xl bg-rock-600 text-white text-xs font-extrabold">Salvar limite</button></div><div class="flex flex-wrap gap-2"><button type="button" onclick="toggleFamilyBlockSpend('${mKey}')" class="px-3 py-1.5 rounded-xl ${fc.blockAllSpend ? "bg-emerald-600" : "bg-red-600"} text-white text-xs font-extrabold">${fc.blockAllSpend ? "Desbloquear gastos" : "Bloquear gastos (R$ 0)"}</button><button type="button" onclick="toggleFamilyExtraOption('${mKey}','notifyGuardianPix')" class="px-3 py-1.5 rounded-xl border border-orange-300 bg-white text-rock-700 text-xs font-extrabold">Alerta Pix: ${fc.notifyGuardianPix !== false ? "ON" : "OFF"}</button><button type="button" onclick="toggleFamilyExtraOption('${mKey}','pausePixSending')" class="px-3 py-1.5 rounded-xl border border-orange-300 bg-white text-rock-700 text-xs font-extrabold">Pausar Pix: ${fc.pausePixSending ? "ON" : "OFF"}</button></div></div>`;
+      }).join("");
+    }
+    async function saveFamilySpendLimit(minorKey) {
+      const input = document.getElementById(`fam-limit-${minorKey}`);
+      const raw = Number(input && input.value);
+      const users = await fetchAllUsers();
+      const minor = users[minorKey];
+      if (!minor || !minor.familyControl) return;
+      minor.familyControl.spendLimit = Number.isFinite(raw) && raw >= 0 ? Number(raw.toFixed(2)) : null;
+      minor.familyControl.spentAmount = 0;
+      await dualWriteUser(minor);
+      renderFamilyControlPanel();
+      showToast("Limite familiar atualizado.");
+    }
+    async function toggleFamilyBlockSpend(minorKey) {
+      const users = await fetchAllUsers();
+      const minor = users[minorKey];
+      if (!minor || !minor.familyControl) return;
+      minor.familyControl.blockAllSpend = !minor.familyControl.blockAllSpend;
+      await dualWriteUser(minor);
+      renderFamilyControlPanel();
+      showToast(minor.familyControl.blockAllSpend ? "Gastos da criança bloqueados." : "Gastos da criança desbloqueados.");
+    }
+    async function toggleFamilyExtraOption(minorKey, field) {
+      const users = await fetchAllUsers();
+      const minor = users[minorKey];
+      if (!minor || !minor.familyControl) return;
+      minor.familyControl[field] = !(minor.familyControl[field] === true || (field === "notifyGuardianPix" && minor.familyControl[field] !== false));
+      await dualWriteUser(minor);
+      renderFamilyControlPanel();
+      showToast("Opção familiar atualizada.");
     }
     function showDashboard() { showScreen("screen-dashboard"); renderDashboard(); attachLiveListeners(); }
     async function openCameraVerification() {
@@ -1215,7 +1355,10 @@
         if (isMinor) {
           currentUser.birthDate = birthDateFromAge(detectedAge);
           currentUser.ageLockedSettings = SETTINGS_20.filter(s => s.lockedForMinor).map(s => s.id);
-          showToast(`Detected age ${detectedAge}: adult settings & birth date locked.`);
+          await dualWriteUser(currentUser);
+          showFamilyLinkBox("Menor detectado: informe o CPF e a senha de uma conta adulta (18+) existente.");
+          showToast(`Detected age ${detectedAge}: link an 18+ family member.`);
+          return;
         } else {
           currentUser.ageLockedSettings = [];
           showToast(`Detected age ${detectedAge}: all Nubank settings unlocked.`);
