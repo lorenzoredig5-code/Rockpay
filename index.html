@@ -44,7 +44,7 @@
 <body class="bg-orange-50 text-gray-900 min-h-screen pb-24">
   <!-- Top Nubank-inspired Orange Header -->
   <header class="sticky top-0 z-30 bg-rock-600 text-white shadow-md">
-    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-2xl bg-white/15 flex items-center justify-center font-extrabold text-lg">R</div>
         <div>
@@ -52,9 +52,14 @@
           <div id="header-sub" class="text-[11px] text-orange-100 mt-0.5">Instant Pix &amp; Safety</div>
         </div>
       </div>
-      <button id="btn-logout" type="button" onclick="logoutUser()" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
-        Log out
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btn-support" type="button" onclick="openSupportModal()" class="px-3 py-1.5 rounded-xl bg-white text-rock-700 hover:bg-orange-50 text-xs font-extrabold transition">
+          Falar com suporte
+        </button>
+        <button id="btn-logout" type="button" onclick="logoutUser()" class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+          Log out
+        </button>
+      </div>
     </div>
   </header>
 
@@ -166,6 +171,15 @@
         </button>
       </div>
 
+      <!-- ADMIN SUPPORT PANEL (CPF 1234567890) -->
+      <div id="panel-admin-support" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-rock-300 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-gray-900">Mensagens de suporte (Admin)</h2>
+          <button type="button" onclick="renderAdminTickets()" class="px-2.5 py-1 rounded-none border border-orange-200 text-[11px] font-extrabold text-rock-700">Atualizar</button>
+        </div>
+        <div id="admin-tickets-list" class="space-y-2 text-xs text-gray-600">Nenhum ticket encontrado.</div>
+      </div>
+
       <!-- PIX TRANSFER PANEL -->
       <div id="panel-pix" class="bg-white rounded-3xl p-5 shadow-sm border border-orange-100 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
@@ -221,7 +235,6 @@
           </div>
         </div>
         <button id="detail-toggle-btn" type="button" class="w-full py-2.5 rounded-none bg-rock-600 text-white text-xs font-extrabold"></button>
-        <!-- Custom input field for settings that accept typed information -->
         <div id="detail-input-wrap" class="hidden space-y-2 pt-2 border-t border-orange-100">
           <label id="detail-input-label" for="detail-input-value" class="block text-xs font-bold text-gray-700"></label>
           <div class="flex gap-2">
@@ -248,6 +261,43 @@
       </div>
     </section>
   </main>
+
+  <!-- MINOR WARNING MODAL -->
+  <div id="modal-minor" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <h3 class="text-base font-extrabold text-gray-900">Are you a child?</h3>
+      <p class="text-xs text-gray-600">Your birth date is under 18. We may restrict some settings after age verification.</p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeMinorModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-extrabold">Cancel</button>
+        <button type="button" onclick="confirmMinorModal()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUST WARNING MODAL -->
+  <div id="modal-trust" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <h3 class="text-base font-extrabold text-gray-900">Do you really want to send?</h3>
+      <p class="text-xs text-gray-600">This user may be risky. This transfer is not reliable:</p>
+      <ul id="trust-reasons" class="list-disc pl-5 text-xs font-bold text-red-700 space-y-1"></ul>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeTrustModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-extrabold">Cancel</button>
+        <button type="button" onclick="executeTransfer()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Continue Anyway</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
+      <h3 class="text-base font-extrabold text-gray-900">Pix Receipt</h3>
+      <div id="receipt-body" class="text-xs text-gray-700 space-y-1.5 bg-orange-50 p-3.5 rounded-2xl border border-orange-100"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-extrabold">Close</button>
+        <button type="button" onclick="downloadReceiptPng()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Download PNG</button>
+      </div>
+    </div>
+  </div>
 
   <!-- QR GENERATOR MODAL -->
   <div id="modal-qr-gen" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
@@ -288,58 +338,83 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 fade-in">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-gray-900">Put your face here</h3>
-        <span class="text-[11px] font-bold text-rock-700 bg-rock-50 px-2.5 py-1 rounded-full">Front Camera</span>
+        <button type="button" onclick="closeCameraModal()" class="px-2.5 py-1 rounded-none border border-gray-200 text-xs font-bold">← Back</button>
       </div>
-      <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-gray-950 flex items-center justify-center">
-        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
-        <img id="cam-photo" alt="Captured face" class="hidden w-full h-full object-cover" />
+      <div class="relative w-full h-64 rounded-2xl overflow-hidden bg-gray-950">
+        <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
         <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div class="face-oval"></div>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-2 text-xs">
-        <select id="cam-mode" class="px-3 py-2 rounded-xl border border-gray-200 bg-white">
-          <option value="auto">AI Face Scan</option>
-          <option value="minor">Test Under 18 (12y)</option>
-          <option value="adult">Test Adult (25y)</option>
-        </select>
-        <select id="cam-calibration" class="px-3 py-2 rounded-xl border border-gray-200 bg-white">
-          <option value="-6">Calibration: -6 yrs</option>
-          <option value="-4" selected>Calibration: -4 yrs</option>
-          <option value="-2">Calibration: -2 yrs</option>
-          <option value="0">Calibration: 0 yrs</option>
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <label for="cam-calibration" class="font-bold text-gray-700">AI calibration</label>
+        <select id="cam-calibration" class="px-2.5 py-1.5 rounded-xl border border-gray-200 bg-white text-xs font-bold">
+          <option value="-6">-6 yrs</option>
+          <option value="-4" selected>-4 yrs</option>
+          <option value="-2">-2 yrs</option>
+          <option value="0">0 yrs</option>
         </select>
       </div>
-      <p id="cam-note" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-xl p-2.5"></p>
+      <p id="cam-note" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-2.5"></p>
       <div class="flex gap-2">
-        <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600">Cancel</button>
-        <button id="btn-cam-scan" type="button" onclick="runAgeVerificationScan()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Capture &amp; Detect Age</button>
+        <button type="button" onclick="closeCameraModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-extrabold">Cancel</button>
+        <button id="btn-cam-scan" type="button" onclick="runAgeVerificationScan()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Capture &amp; Verify Age</button>
       </div>
     </div>
   </div>
 
-  <!-- TRUST WARNING MODAL (3-DAY RULE) -->
-  <div id="modal-trust" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
-      <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center font-extrabold text-xl">!</div>
-      <h3 class="text-lg font-extrabold text-gray-900">Do you really want to send?</h3>
-      <p class="text-xs text-gray-600">This user may be risky. This transfer is not reliable:</p>
-      <ul id="trust-reasons" class="list-disc pl-5 text-xs font-bold text-red-700 space-y-1"></ul>
-      <div class="flex gap-2.5">
-        <button type="button" onclick="closeTrustModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600">Cancel</button>
-        <button type="button" onclick="executeTransfer()" class="flex-1 py-2.5 rounded-2xl bg-red-600 text-white text-xs font-extrabold">Continue Anyway</button>
+  <!-- SUPPORT TICKET MODAL -->
+  <div id="modal-support" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-3.5 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-gray-900">Falar com suporte</h3>
+        <button type="button" onclick="closeSupportModal()" class="px-2.5 py-1 rounded-none border border-gray-200 text-xs font-bold">← Fechar</button>
       </div>
-    </div>
-  </div>
 
-  <!-- RECEIPT MODAL -->
-  <div id="modal-receipt" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 fade-in">
-      <h3 class="text-lg font-extrabold text-gray-900">Pix Receipt</h3>
-      <div id="receipt-body" class="rounded-2xl bg-orange-50 border border-orange-100 p-4 text-xs space-y-1.5 text-gray-800"></div>
-      <div class="flex gap-2.5">
-        <button type="button" onclick="closeReceiptModal()" class="flex-1 py-2.5 rounded-2xl border border-gray-200 text-xs font-bold text-gray-600">Close</button>
-        <button type="button" onclick="downloadReceiptPng()" class="flex-1 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Download PNG</button>
+      <div class="grid grid-cols-2 gap-2 bg-orange-50 p-1 rounded-2xl">
+        <button id="sup-tab-create" type="button" onclick="switchSupportTab('create')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow">Nova mensagem</button>
+        <button id="sup-tab-open" type="button" onclick="switchSupportTab('open')" class="py-2 rounded-xl text-xs font-extrabold text-gray-700">Abrir ticket</button>
+      </div>
+
+      <form id="form-support-create" onsubmit="submitSupportTicket(event)" class="space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Nome completo</label>
+          <input id="sup-fullname" type="text" placeholder="Seu nome completo" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">Nome da conta (opcional)</label>
+            <input id="sup-account-name" type="text" placeholder="Opcional" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">CPF da conta (opcional)</label>
+            <input id="sup-cpf" type="text" placeholder="Opcional" class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Mensagem</label>
+          <textarea id="sup-message" rows="3" required placeholder="Descreva seu problema..." class="w-full px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs"></textarea>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Enviar para Admin (1234567890)</button>
+      </form>
+
+      <div id="panel-support-open" class="hidden space-y-3">
+        <div class="flex gap-2">
+          <input id="sup-ticket-lookup" type="text" placeholder="Número do ticket (ex: TKT-123456)" class="flex-1 px-3.5 py-2.5 rounded-2xl border border-gray-200 text-xs" />
+          <button type="button" onclick="openTicketByNumber()" class="px-4 py-2.5 rounded-2xl bg-rock-600 text-white text-xs font-extrabold">Abrir</button>
+        </div>
+        <div id="ticket-thread-wrap" class="hidden rounded-2xl border border-orange-100 bg-orange-50/50 p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <strong id="ticket-thread-id" class="text-gray-900"></strong>
+            <span id="ticket-thread-status" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"></span>
+          </div>
+          <div id="ticket-messages" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
+          <div id="ticket-reply-box" class="flex gap-2 pt-1">
+            <input id="ticket-reply-input" type="text" placeholder="Escrever mensagem..." class="flex-1 px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs" />
+            <button type="button" onclick="sendTicketReply('user')" class="px-3.5 py-2 rounded-xl bg-rock-600 text-white text-xs font-extrabold">Enviar</button>
+          </div>
+          <p id="ticket-closed-note" class="hidden text-[11px] font-bold text-red-700">Este suporte foi fechado pelo admin. Você não pode mais enviar mensagens.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -427,10 +502,180 @@
     let activeSettingId = null;
     let liveUserUnsub = null;
     let liveTxUnsub = null;
+    let liveTicketsUnsub = null;
     let qrStream = null;
+    const ADMIN_CPF = "1234567890";
+    let activeTicketId = null;
+    let cachedTickets = [];
+
     function closePixPanel() {
       document.getElementById("panel-pix").classList.add("hidden");
       scrollToTopDash();
+    }
+    function readLocalTickets() {
+      try { return JSON.parse(localStorage.getItem("rockpay_tickets") || "[]"); } catch (_) { return []; }
+    }
+    function writeLocalTickets(list) {
+      try { localStorage.setItem("rockpay_tickets", JSON.stringify(list)); } catch (_) {}
+    }
+    async function fetchAllTickets() {
+      const local = readLocalTickets();
+      if (!db) return local;
+      try {
+        const snap = await db.ref("supportTickets").once("value");
+        const arr = Object.values(snap.val() || {}).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (arr.length) { writeLocalTickets(arr); cachedTickets = arr; return arr; }
+        cachedTickets = local;
+        return local;
+      } catch (_) {
+        cachedTickets = local;
+        return local;
+      }
+    }
+    async function saveTicket(ticket) {
+      const list = readLocalTickets();
+      const idx = list.findIndex(t => t.id === ticket.id);
+      if (idx >= 0) list[idx] = ticket; else list.unshift(ticket);
+      writeLocalTickets(list);
+      cachedTickets = list;
+      if (db) { try { await db.ref(`supportTickets/${ticket.id}`).set(ticket); } catch (_) {} }
+    }
+    function openSupportModal(tab = "create") {
+      document.getElementById("modal-support").classList.remove("hidden");
+      switchSupportTab(tab);
+      if (currentUser) {
+        const fn = document.getElementById("sup-fullname");
+        const an = document.getElementById("sup-account-name");
+        const cp = document.getElementById("sup-cpf");
+        if (fn && !fn.value) fn.value = currentUser.name || "";
+        if (an && !an.value) an.value = currentUser.name || "";
+        if (cp && !cp.value) cp.value = currentUser.cpf || "";
+      }
+    }
+    function closeSupportModal() {
+      document.getElementById("modal-support").classList.add("hidden");
+    }
+    function switchSupportTab(tab) {
+      const isCreate = tab === "create";
+      document.getElementById("form-support-create").classList.toggle("hidden", !isCreate);
+      document.getElementById("panel-support-open").classList.toggle("hidden", isCreate);
+      document.getElementById("sup-tab-create").className = isCreate ? "py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow" : "py-2 rounded-xl text-xs font-extrabold text-gray-700";
+      document.getElementById("sup-tab-open").className = !isCreate ? "py-2 rounded-xl text-xs font-extrabold bg-white text-rock-700 shadow" : "py-2 rounded-xl text-xs font-extrabold text-gray-700";
+    }
+    async function submitSupportTicket(e) {
+      e.preventDefault();
+      const fullName = (document.getElementById("sup-fullname").value || "").trim();
+      const accountName = (document.getElementById("sup-account-name").value || "").trim();
+      const cpfInput = (document.getElementById("sup-cpf").value || "").trim();
+      const msg = (document.getElementById("sup-message").value || "").trim();
+      if (!msg) return showToast("Digite uma mensagem.");
+      const users = await fetchAllUsers();
+      const cpfDigits = normalizeCpf(cpfInput);
+      const matchedUser = Object.values(users).find(u =>
+        (cpfDigits && normalizeCpf(u.cpf) === cpfDigits) ||
+        (accountName && String(u.name || "").toLowerCase() === accountName.toLowerCase())
+      );
+      const now = Date.now();
+      const id = `TKT-${String(now).slice(-6)}-${Math.floor(Math.random() * 90 + 10)}`;
+      const ticket = {
+        id,
+        adminCpf: ADMIN_CPF,
+        fullName: fullName || (currentUser && currentUser.name) || "Visitante",
+        accountName: (matchedUser && matchedUser.name) || accountName || (currentUser && currentUser.name) || "",
+        cpf: (matchedUser && matchedUser.cpf) || cpfInput || (currentUser && currentUser.cpf) || "",
+        status: "open",
+        createdAt: now,
+        updatedAt: now,
+        messages: [{ sender: "user", author: fullName || "Usuário", text: msg, timestamp: now }]
+      };
+      await saveTicket(ticket);
+      document.getElementById("sup-message").value = "";
+      document.getElementById("sup-ticket-lookup").value = id;
+      switchSupportTab("open");
+      await openTicketByNumber(id);
+      renderAdminTickets();
+      showToast(`Ticket ${id} enviado ao admin (${ADMIN_CPF}).`);
+    }
+    async function openTicketByNumber(overrideId) {
+      const code = String(overrideId || document.getElementById("sup-ticket-lookup").value || "").trim().toUpperCase();
+      if (!code) return showToast("Digite o número do ticket.");
+      const list = await fetchAllTickets();
+      const ticket = list.find(t => String(t.id || "").toUpperCase() === code);
+      if (!ticket) return showToast("Ticket não encontrado.");
+      activeTicketId = ticket.id;
+      renderTicketThread(ticket);
+    }
+    function renderTicketThread(ticket) {
+      const wrap = document.getElementById("ticket-thread-wrap");
+      const idEl = document.getElementById("ticket-thread-id");
+      const statusEl = document.getElementById("ticket-thread-status");
+      const msgsEl = document.getElementById("ticket-messages");
+      const replyBox = document.getElementById("ticket-reply-box");
+      const closedNote = document.getElementById("ticket-closed-note");
+      wrap.classList.remove("hidden");
+      idEl.textContent = `${ticket.id} • ${ticket.fullName}`;
+      const isClosed = ticket.status === "closed";
+      statusEl.textContent = isClosed ? "Fechado" : "Aberto";
+      statusEl.className = isClosed ? "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700" : "px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700";
+      msgsEl.innerHTML = (ticket.messages || []).map(m => {
+        const isAdmin = m.sender === "admin";
+        return `<div class="p-2 rounded-xl ${isAdmin ? "bg-rock-100 text-gray-900" : "bg-white border border-orange-100 text-gray-800"}"><div class="text-[10px] font-extrabold text-rock-700">${isAdmin ? "Admin (1234567890)" : (m.author || "Usuário")}</div><div>${m.text}</div></div>`;
+      }).join("");
+      replyBox.classList.toggle("hidden", isClosed);
+      closedNote.classList.toggle("hidden", !isClosed);
+    }
+    async function sendTicketReply(senderRole, explicitTicketId = null, explicitInputId = null) {
+      const ticketId = explicitTicketId || activeTicketId;
+      if (!ticketId) return;
+      const inputEl = document.getElementById(explicitInputId || "ticket-reply-input");
+      const text = (inputEl && inputEl.value || "").trim();
+      if (!text) return;
+      const list = await fetchAllTickets();
+      const ticket = list.find(t => t.id === ticketId);
+      if (!ticket) return;
+      if (senderRole === "user" && ticket.status === "closed") {
+        return showToast("Este suporte foi fechado pelo admin.");
+      }
+      const now = Date.now();
+      ticket.messages = ticket.messages || [];
+      ticket.messages.push({ sender: senderRole, author: senderRole === "admin" ? "Admin" : (currentUser && currentUser.name) || ticket.fullName || "Usuário", text, timestamp: now });
+      ticket.updatedAt = now;
+      await saveTicket(ticket);
+      if (inputEl) inputEl.value = "";
+      if (activeTicketId === ticket.id) renderTicketThread(ticket);
+      renderAdminTickets();
+    }
+    async function toggleCloseTicket(ticketId, close) {
+      const list = await fetchAllTickets();
+      const ticket = list.find(t => t.id === ticketId);
+      if (!ticket) return;
+      ticket.status = close ? "closed" : "open";
+      ticket.updatedAt = Date.now();
+      await saveTicket(ticket);
+      if (activeTicketId === ticket.id) renderTicketThread(ticket);
+      renderAdminTickets();
+      showToast(close ? `Ticket ${ticketId} fechado.` : `Ticket ${ticketId} reaberto.`);
+    }
+    function isAdminUser() {
+      return !!(currentUser && normalizeCpf(currentUser.cpf) === ADMIN_CPF);
+    }
+    async function renderAdminTickets() {
+      const panel = document.getElementById("panel-admin-support");
+      const listEl = document.getElementById("admin-tickets-list");
+      if (!panel || !listEl) return;
+      const admin = isAdminUser();
+      panel.classList.toggle("hidden", !admin);
+      if (!admin) return;
+      const tickets = await fetchAllTickets();
+      if (!tickets.length) {
+        listEl.textContent = "Nenhum ticket encontrado.";
+        return;
+      }
+      listEl.innerHTML = tickets.map(t => {
+        const isClosed = t.status === "closed";
+        const msgsHtml = (t.messages || []).map(m => `<div class="text-[11px]"><strong>${m.sender === "admin" ? "Admin" : (m.author || "Usuário")}:</strong> ${m.text}</div>`).join("");
+        return `<div class="p-3 rounded-2xl border border-orange-200 bg-orange-50/40 space-y-2"><div class="flex items-center justify-between gap-2"><div><strong class="text-gray-900">${t.id}</strong> • <span>${t.fullName}</span> ${t.cpf ? `<span class="text-gray-500">(${t.cpf})</span>` : ""}</div><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isClosed ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700"}">${isClosed ? "Fechado" : "Aberto"}</span></div><div class="space-y-1 max-h-36 overflow-y-auto bg-white p-2 rounded-xl border border-orange-100">${msgsHtml}</div><div class="flex gap-2"><input id="admin-reply-${t.id}" type="text" placeholder="Responder ao ticket..." class="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white text-xs" /><button type="button" onclick="sendTicketReply('admin','${t.id}','admin-reply-${t.id}')" class="px-3 py-1.5 rounded-xl bg-rock-600 text-white text-xs font-extrabold">Responder</button><button type="button" onclick="toggleCloseTicket('${t.id}',${!isClosed})" class="px-3 py-1.5 rounded-xl ${isClosed ? "bg-emerald-600" : "bg-red-600"} text-white text-xs font-extrabold">${isClosed ? "Reabrir" : "Fechar suporte"}</button></div></div>`;
+      }).join("");
     }
     function scrollToTopDash() {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -468,6 +713,20 @@
       };
       txRef.on("value", onTx);
       liveTxUnsub = () => txRef.off("value", onTx);
+
+      if (liveTicketsUnsub) { try { liveTicketsUnsub(); } catch (_) {} liveTicketsUnsub = null; }
+      const tktRef = db.ref("supportTickets");
+      const onTkt = snap => {
+        const arr = Object.values(snap.val() || {}).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (arr.length) { writeLocalTickets(arr); cachedTickets = arr; }
+        if (activeTicketId) {
+          const cur = arr.find(t => t.id === activeTicketId);
+          if (cur) renderTicketThread(cur);
+        }
+        renderAdminTickets();
+      };
+      tktRef.on("value", onTkt);
+      liveTicketsUnsub = () => tktRef.off("value", onTkt);
     }
     function birthDateFromAge(age) {
       const d = new Date();
@@ -564,6 +823,19 @@
     }
     function readLocalUsers() { try { return JSON.parse(localStorage.getItem("rockpay_users") || "{}"); } catch (_) { return {}; } }
     function writeLocalUsers(u) { try { localStorage.setItem("rockpay_users", JSON.stringify(u)); } catch (_) {} }
+    async function fetchAllUsers() {
+      const local = readLocalUsers();
+      if (!db) return local;
+      try {
+        const snap = await db.ref("users").once("value");
+        const val = snap.val() || {};
+        const merged = { ...local, ...val };
+        writeLocalUsers(merged);
+        return merged;
+      } catch (_) {
+        return local;
+      }
+    }
     function readSessionCpf() { try { return localStorage.getItem("rockpay_session_cpf") || ""; } catch (_) { return ""; } }
     function writeSessionCpf(cpfKey) {
       try {
@@ -703,6 +975,7 @@
       stopQrCamera();
       if (liveUserUnsub) { try { liveUserUnsub(); } catch (_) {} liveUserUnsub = null; }
       if (liveTxUnsub) { try { liveTxUnsub(); } catch (_) {} liveTxUnsub = null; }
+      if (liveTicketsUnsub) { try { liveTicketsUnsub(); } catch (_) {} liveTicketsUnsub = null; }
       writeSessionCpf("");
       currentUser = null;
       selectedRecipient = null;
@@ -855,6 +1128,7 @@
       badge.textContent = currentUser.ageVerified ? (currentUser.ageLocked ? `Under 18 (${currentUser.detectedAge}y)` : `18+ (${currentUser.detectedAge || 18}y)`) : "Unverified";
       renderSettings();
       renderHistory();
+      renderAdminTickets();
     }
     function showDashboard() { showScreen("screen-dashboard"); renderDashboard(); attachLiveListeners(); }
     async function openCameraVerification() {
